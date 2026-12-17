@@ -1,0 +1,38 @@
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 16 files tracked by git with 567 Code rules:
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>       6      16          Community     564                                                                
+  yaml             25       6          Custom          3                                                                
+  python          154       3                                                                                           
+  dockerfile        4       1                                                                                           
+┌─────────────────┐
+│ 2 Code Findings │
+└─────────────────┘
+    app/usuarios.py
+    ❯❱ rules.no-print-in-prod
+          ❰❰ Blocking ❱❱
+          No uses print() en el código final. Usa el módulo logging.
+           10┆ print("consulta ejecutada para", nombre)
+   ❯❯❱ rules.no-pickle-loads
+          ❰❰ Blocking ❱❱
+          pickle.loads() deserializa datos no confiables y permite ejecución de código. Usa JSON.
+           16┆ return pickle.loads(base64.b64decode(token))
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 2 (2 blocking)
+ • Rules run: 189
+ • Targets scanned: 16
+ • Parsed lines: ~100.0%
+ • Scan skipped: 
+   ◦ Files matching .semgrepignore patterns: 7
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 189 rules on 16 files: 2 findings.
+Copying '/github/home/.gitconfig' to '/__w/_temp/84f7da44-da2e-4cc4-ab4e-1e145fa47b8d/.gitconfig'
+23c81c9d3d7fa5f2735a06b16e09d29a3752df80f34bbc87ae4d0ab60ac7ae54
+github_network_400c3824653748568290c57f16743f26

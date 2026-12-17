@@ -1,0 +1,5 @@
+[ERROR] Failed to download configuration from https://semgrep.dev/c/p/owasp-top-10 HTTP 404.
+[ERROR] invalid configuration file found (1 configs were invalid)
+Copying '/github/home/.gitconfig' to '/__w/_temp/639888b2-878f-476c-8cef-f11f346cb7b9/.gitconfig'
+51e0f17f2510cd30571e45e602593773d513d7cec62d6c37417c3ebc03cd3c4b
+github_network_063927af13b84023af89f8ad16965f65

@@ -1,0 +1,40 @@
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 21 files tracked by git with 567 Code rules:
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>       6      21          Community     564                                                                
+  yaml             25      10          Custom          3                                                                
+  python          154       3                                                                                           
+  dockerfile        4       1                                                                                           
+┌─────────────────┐
+│ 3 Code Findings │
+└─────────────────┘
+    app/usuarios.py
+   ❯❯❱ rules.sql-no-parametrizado-en-execute
+          ❰❰ Blocking ❱❱
+          execute() recibe una consulta que no es un literal (f-string, concatenación, % o variable): riesgo
+          de SQL injection. Usa consultas parametrizadas: execute("... WHERE x = ?", (valor,)).             
+            9┆ cur.execute("SELECT * FROM usuarios WHERE nombre = '" + nombre + "'")
+    ❯❱ rules.no-print-in-prod
+          ❰❰ Blocking ❱❱
+          No uses print() en el código final. Usa el módulo logging.
+           10┆ print("consulta ejecutada para", nombre)
+   ❯❯❱ rules.no-pickle-loads
+          ❰❰ Blocking ❱❱
+          pickle.loads() deserializa datos no confiables y permite ejecución de código. Usa JSON.
+           16┆ return pickle.loads(base64.b64decode(token))
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 3 (3 blocking)
+ • Rules run: 189
+ • Targets scanned: 21
+ • Parsed lines: ~100.0%
+ • Scan skipped: 
+   ◦ Files matching .semgrepignore patterns: 37
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 189 rules on 21 files: 3 findings.

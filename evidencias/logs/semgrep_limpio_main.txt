@@ -1,0 +1,29 @@
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 15 files tracked by git with 567 Code rules:
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>       6      15          Community     564                                                                
+  yaml             25       6          Custom          3                                                                
+  python          154       2                                                                                           
+  dockerfile        4       1                                                                                           
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 0 (0 blocking)
+ • Rules run: 189
+ • Targets scanned: 15
+ • Parsed lines: ~100.0%
+ • Scan skipped: 
+   ◦ Files matching .semgrepignore patterns: 7
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 189 rules on 15 files: 0 findings.
+(need more rules? `semgrep login` for additional free Semgrep Registry rules)
+If Semgrep missed a finding, please send us feedback to let us know!
+See https://semgrep.dev/docs/reporting-false-negatives/
+Copying '/github/home/.gitconfig' to '/__w/_temp/9f6ce1e8-0a17-4337-9139-66b61fb85d47/.gitconfig'
+05a378b05bb8eb2808fdfee2dc919e643ebd825b899b9293788bb12c3396218d
+github_network_5a3433fadd894abd856dbf241e0e9e4a

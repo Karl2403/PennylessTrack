@@ -1,0 +1,25 @@
+IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:latest"
+docker pull "$IMAGE"
+docker run -d --name esqueleto -p 8000:8000 "$IMAGE"
+for i in $(seq 1 30); do
+  s=$(docker inspect --format='{{.State.Health.Status}}' esqueleto); echo "intento $i: $s"
+  [ "$s" = healthy ] && break; sleep 2
+done
+docker ps
+curl --fail --show-error http://localhost:8000/health; echo
+curl --fail --show-error http://localhost:8000/version; echo
+docker inspect --format='{{.State.Health.Status}}' esqueleto
+latest: Pulling from karl2403/pennylesstrack
+Digest: sha256:b02a50db61da78756266ec3d3441e5a2e8f28b5cb440d710706b417dc24a7a2c
+Status: Downloaded newer image for ghcr.io/karl2403/pennylesstrack:latest
+ghcr.io/karl2403/pennylesstrack:latest
+4f0d735f12073f28128bb0a49d1c2287dfdf81d3c30f53b2ffee9c14d54e37f4
+intento 1: starting
+intento 2: starting
+intento 3: starting
+intento 4: healthy
+CONTAINER ID   IMAGE                                    COMMAND                  CREATED         STATUS                   PORTS                                         NAMES
+4f0d735f1207   ghcr.io/karl2403/pennylesstrack:latest   "uvicorn app.main:ap…"   8 seconds ago   Up 6 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   esqueleto
+{"status":"ok"}
+{"version":"1.0"}
+healthy

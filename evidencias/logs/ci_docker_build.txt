@@ -1,0 +1,612 @@
+with:
+  context: .
+  push: true
+  tags: ghcr.io/karl2403/pennylesstrack:latest
+sha-3c67385
+(node:2644) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+refs/heads/main: read/write
+[command]/usr/bin/docker version
+Client: Docker Engine - Community
+ Version:           29.4.2
+ API version:       1.54
+ Go version:        go1.26.2
+ Git commit:        055a478
+ Built:             Fri May  1 10:24:04 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.4.2
+  API version:      1.54 (minimum version 1.40)
+  Go version:       go1.26.2
+  Git commit:       d329809
+  Built:            Fri May  1 10:24:04 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.2
+  GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+[command]/usr/bin/docker info
+Client: Docker Engine - Community
+ Version:    29.4.2
+ Context:    default
+ Debug Mode: false
+ Plugins:
+  buildx: Docker Buildx (Docker Inc.)
+    Version:  v0.39.1
+    Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+  compose: Docker Compose (Docker Inc.)
+    Version:  v5.1.3
+    Path:     /usr/libexec/docker/cli-plugins/docker-compose
+Server:
+ Containers: 1
+  Running: 1
+  Paused: 0
+  Stopped: 0
+ Images: 7
+ Server Version: 29.4.2
+ Storage Driver: overlayfs
+  driver-type: io.containerd.snapshotter.v1
+ Logging Driver: json-file
+ Cgroup Driver: systemd
+ Cgroup Version: 2
+ Plugins:
+  Volume: local
+  Network: bridge host ipvlan macvlan null overlay
+  Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+ CDI spec directories:
+  /etc/cdi
+  /var/run/cdi
+ Swarm: inactive
+ Runtimes: io.containerd.runc.v2 runc
+ Default Runtime: runc
+ Init Binary: docker-init
+ containerd version: b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc version: v1.5.3-0-g46365c62
+ init version: de40ad0
+ Security Options:
+  apparmor
+  seccomp
+   Profile: builtin
+  cgroupns
+ Kernel Version: 7.0.0-1020-azure
+ Operating System: Ubuntu 26.04.1 LTS
+ OSType: linux
+ Architecture: x86_64
+ CPUs: 4
+ Total Memory: 15.61GiB
+ Name: runnervm5g69j
+ ID: 5e6d5f43-d65b-4607-ab1a-5e3524e9d4fe
+ Docker Root Dir: /var/lib/docker
+ Debug Mode: false
+ Username: githubactions
+ Experimental: false
+ Insecure Registries:
+  ::1/128
+  127.0.0.0/8
+ Live Restore Enabled: false
+ Firewall Backend: iptables
+No proxy configuration found
+[command]/usr/bin/docker buildx version
+github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+{
+  "nodes": [
+    {
+      "name": "builder-bc7e5249-fefc-4a19-994f-398812ff54f50",
+      "endpoint": "unix:///var/run/docker.sock",
+      "status": "running",
+      "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+      "buildkit": "v0.35.2",
+      "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+      "features": {
+        "Automatically load images to the Docker Engine image store": true,
+        "Cache export": true,
+        "Direct push": true,
+        "Docker exporter": true,
+        "Multi-platform build": true,
+        "OCI exporter": true
+      },
+      "labels": {
+        "org.mobyproject.buildkit.worker.executor": "oci",
+        "org.mobyproject.buildkit.worker.hostname": "da82c4b46c94",
+        "org.mobyproject.buildkit.worker.network": "host",
+        "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+        "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+        "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+      },
+      "gcPolicy": [
+        {
+          "all": false,
+          "filter": [
+            "type==source.local type==exec.cachemount type==source.git.checkout"
+          ],
+          "keepDuration": "48h0m0s",
+          "maxUsedSpace": "488.3MiB"
+        },
+        {
+          "all": false,
+          "keepDuration": "1440h0m0s",
+          "reservedSpace": "9.313GiB",
+          "maxUsedSpace": "93.13GiB",
+          "minFreeSpace": "27.01GiB"
+        },
+        {
+          "all": false,
+          "reservedSpace": "9.313GiB",
+          "maxUsedSpace": "93.13GiB",
+          "minFreeSpace": "27.01GiB"
+        },
+        {
+          "all": true,
+          "reservedSpace": "9.313GiB",
+          "maxUsedSpace": "93.13GiB",
+          "minFreeSpace": "27.01GiB"
+        }
+      ]
+    }
+  ],
+  "name": "builder-bc7e5249-fefc-4a19-994f-398812ff54f5",
+  "driver": "docker-container",
+  "lastActivity": "2026-12-17T18:04:31.000Z"
+}
+[command]/usr/bin/docker buildx build --iidfile /home/runner/work/_temp/docker-actions-toolkit-EHJ4QG/build-iidfile-17fd9a55af.txt --label org.opencontainers.image.created=2026-12-17T18:04:38.394Z --label org.opencontainers.image.description= --label org.opencontainers.image.licenses= --label org.opencontainers.image.revision=3c67385834196d91e9a27fb0c497eb549a36dfb6 --label org.opencontainers.image.source=https://github.com/Karl2403/PennylessTrack --label org.opencontainers.image.title=PennylessTrack --label org.opencontainers.image.url=https://github.com/Karl2403/PennylessTrack --label org.opencontainers.image.version=latest --attest type=provenance,mode=max,builder-id=https://github.com/Karl2403/PennylessTrack/actions/runs/50121399564/attempts/1 --tag ghcr.io/karl2403/pennylesstrack:latest --tag ghcr.io/karl2403/pennylesstrack:sha-3c67385 --metadata-file /home/runner/work/_temp/docker-actions-toolkit-EHJ4QG/build-metadata-94d7521e0e.json --push .
+#0 building with "builder-bc7e5249-fefc-4a19-994f-398812ff54f5" instance using docker-container driver
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 500B done
+#1 DONE 0.3s
+#2 [auth] library/python:pull token for registry-1.docker.io
+#2 DONE 0.0s
+#3 [internal] load metadata for docker.io/library/python:3.11-slim
+#3 DONE 0.8s
+#4 [internal] load .dockerignore
+#4 transferring context:
+#4 transferring context: 112B done
+#4 DONE 0.2s
+#5 [internal] load build context
+#5 transferring context: 392B done
+#5 DONE 0.0s
+#6 [1/5] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#6 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 done
+#6 sha256:7cb68d39cd284bb0f746ee037b6c487e5cb431f600487f124bca7f6b433851ea 248B / 248B 0.0s done
+#6 sha256:03bf319e97a9288588235831373f7e1eb9277b2b24375f84d97bd3c6192ba808 14.47MB / 14.47MB 0.2s
+#6 sha256:ac4f3e55c8492b4403bd1889a560387dc9a1fadff3bfc48a7b085e0738a5fcb4 1.29MB / 1.29MB 0.2s
+#6 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 28.31MB / 29.84MB 0.2s
+#6 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 0.3s
+#6 sha256:03bf319e97a9288588235831373f7e1eb9277b2b24375f84d97bd3c6192ba808 14.47MB / 14.47MB 0.5s done
+#6 sha256:ac4f3e55c8492b4403bd1889a560387dc9a1fadff3bfc48a7b085e0738a5fcb4 1.29MB / 1.29MB 0.3s done
+#6 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 0.6s done
+#6 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+#6 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.6s done
+#6 extracting sha256:ac4f3e55c8492b4403bd1889a560387dc9a1fadff3bfc48a7b085e0738a5fcb4
+#6 extracting sha256:ac4f3e55c8492b4403bd1889a560387dc9a1fadff3bfc48a7b085e0738a5fcb4 0.3s done
+#6 DONE 1.5s
+#6 [1/5] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#6 extracting sha256:03bf319e97a9288588235831373f7e1eb9277b2b24375f84d97bd3c6192ba808
+#6 extracting sha256:03bf319e97a9288588235831373f7e1eb9277b2b24375f84d97bd3c6192ba808 0.4s done
+#6 DONE 1.9s
+#6 [1/5] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#6 extracting sha256:7cb68d39cd284bb0f746ee037b6c487e5cb431f600487f124bca7f6b433851ea done
+#6 DONE 1.9s
+#7 [2/5] WORKDIR /app
+#7 DONE 1.4s
+#8 [3/5] COPY requirements.txt .
+#8 DONE 0.1s
+#9 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#9 1.120 Collecting fastapi (from -r requirements.txt (line 1))
+#9 1.155   Downloading fastapi-0.168.2-py3-none-any.whl.metadata (27 kB)
+#9 1.196 Collecting uvicorn[standard] (from -r requirements.txt (line 2))
+#9 1.204   Downloading uvicorn-0.58.0-py3-none-any.whl.metadata (6.8 kB)
+#9 1.262 Collecting starlette>=1.6.0 (from fastapi->-r requirements.txt (line 1))
+#9 1.269   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#9 1.299 Collecting anyio>=4.1.0 (from fastapi->-r requirements.txt (line 1))
+#9 1.307   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#9 1.427 Collecting pydantic>=2.9.0 (from fastapi->-r requirements.txt (line 1))
+#9 1.435   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#9 1.444      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.0/144.0 kB 18.5 MB/s eta 0:00:00
+#9 1.474 Collecting typing-extensions>=4.13.0 (from fastapi->-r requirements.txt (line 1))
+#9 1.481   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#9 1.502 Collecting typing-inspection>=0.4.2 (from fastapi->-r requirements.txt (line 1))
+#9 1.509   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#9 1.529 Collecting annotated-doc>=0.0.2 (from fastapi->-r requirements.txt (line 1))
+#9 1.537   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#9 1.591 Collecting opentelemetry-api>=1.44.0 (from fastapi->-r requirements.txt (line 1))
+#9 1.599   Downloading opentelemetry_api-1.46.2-py3-none-any.whl.metadata (1.5 kB)
+#9 1.634 Collecting click>=7.0 (from uvicorn[standard]->-r requirements.txt (line 2))
+#9 1.642   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#9 1.664 Collecting h11>=0.8 (from uvicorn[standard]->-r requirements.txt (line 2))
+#9 1.674   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#9 1.715 Collecting httptools>=0.8.0 (from uvicorn[standard]->-r requirements.txt (line 2))
+#9 1.724   Downloading httptools-0.9.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.5 kB)
+#9 1.750 Collecting python-dotenv>=0.13 (from uvicorn[standard]->-r requirements.txt (line 2))
+#9 1.758   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#9 1.805 Collecting pyyaml>=5.1 (from uvicorn[standard]->-r requirements.txt (line 2))
+#9 1.813   Downloading pyyaml-6.0.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#9 1.863 Collecting uvloop>=0.15.1 (from uvicorn[standard]->-r requirements.txt (line 2))
+#9 1.873   Downloading uvloop-0.24.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (4.9 kB)
+#9 1.946 Collecting watchfiles>=0.20 (from uvicorn[standard]->-r requirements.txt (line 2))
+#9 1.954   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+#9 2.072 Collecting websockets>=13.0 (from uvicorn[standard]->-r requirements.txt (line 2))
+#9 2.082   Downloading websockets-17.4-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.3 kB)
+#9 2.147 Collecting idna>=2.8 (from anyio>=4.1.0->fastapi->-r requirements.txt (line 1))
+#9 2.162   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#9 2.194 Collecting annotated-types>=0.6.0 (from pydantic>=2.9.0->fastapi->-r requirements.txt (line 1))
+#9 2.202   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#9 2.828 Collecting pydantic-core==2.50.5 (from pydantic>=2.9.0->fastapi->-r requirements.txt (line 1))
+#9 2.836   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#9 2.961 Downloading fastapi-0.168.2-py3-none-any.whl (164 kB)
+#9 2.963    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 164.6/164.6 kB 298.0 MB/s eta 0:00:00
+#9 2.972 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#9 2.980 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#9 2.982    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 460.8 MB/s eta 0:00:00
+#9 2.990 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#9 2.993    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 341.6 MB/s eta 0:00:00
+#9 3.002 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#9 3.010 Downloading httptools-0.9.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (499 kB)
+#9 3.018    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 499.1/499.1 kB 79.8 MB/s eta 0:00:00
+#9 3.026 Downloading opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+#9 3.027    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 66.1/66.1 kB 373.8 MB/s eta 0:00:00
+#9 3.036 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#9 3.039    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 494.9/494.9 kB 451.1 MB/s eta 0:00:00
+#9 3.047 Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#9 3.056    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 287.0 MB/s eta 0:00:00
+#9 3.066 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#9 3.074 Downloading pyyaml-6.0.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+#9 3.077    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.8/828.8 kB 471.3 MB/s eta 0:00:00
+#9 3.086 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+#9 3.087    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.6/80.6 kB 411.7 MB/s eta 0:00:00
+#9 3.095 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#9 3.096    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 337.6 MB/s eta 0:00:00
+#9 3.104 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#9 3.111 Downloading uvloop-0.24.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.0 MB)
+#9 3.123    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.0/4.0 MB 398.6 MB/s eta 0:00:00
+#9 3.131 Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+#9 3.133    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 458.4/458.4 kB 472.3 MB/s eta 0:00:00
+#9 3.141 Downloading websockets-17.4-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+#9 3.142    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 226.0/226.0 kB 459.1 MB/s eta 0:00:00
+#9 3.150 Downloading uvicorn-0.58.0-py3-none-any.whl (89 kB)
+#9 3.151    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 89.6/89.6 kB 363.0 MB/s eta 0:00:00
+#9 3.159 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#9 3.166 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#9 3.167    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 70.7/70.7 kB 415.3 MB/s eta 0:00:00
+#9 3.262 Installing collected packages: websockets, uvloop, typing-extensions, pyyaml, python-dotenv, idna, httptools, h11, click, annotated-types, annotated-doc, uvicorn, typing-inspection, pydantic-core, opentelemetry-api, anyio, watchfiles, starlette, pydantic, fastapi
+#9 4.864 Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 click-8.5.1 fastapi-0.168.2 h11-0.16.0 httptools-0.9.0 idna-3.22 opentelemetry-api-1.46.2 pydantic-2.14.4 pydantic-core-2.50.5 python-dotenv-1.2.4 pyyaml-6.0.5 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0 uvloop-0.24.0 watchfiles-1.3.0 websockets-17.4
+#9 4.865 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#9 4.933 
+#9 4.933 [notice] A new release of pip is available: 24.0 -> 26.3.1
+#9 4.933 [notice] To update, run: pip install --upgrade pip
+#9 DONE 5.7s
+#10 [5/5] COPY app/ ./app/
+#10 DONE 0.1s
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 1.3s done
+#11 ...
+#12 [auth] karl2403/pennylesstrack:pull,push token for ghcr.io
+#12 DONE 0.0s
+#11 exporting to image
+#11 exporting manifest sha256:b06cbc07493e9ee7925abf54da538676b638445b474807219a521335a2abaf07 done
+#11 exporting config sha256:8aa3df8be5d6f26d37f96f52668222f3fe8c94730a11553d3ef8ada869923c23 done
+#11 exporting attestation manifest sha256:10885d1977a7d5540ab36cf49fe8bca269ea36f547c9674b1cdff6203a1685cb done
+#11 exporting manifest list sha256:b02a50db61da78756266ec3d3441e5a2e8f28b5cb440d710706b417dc24a7a2c done
+#11 pushing layers
+#11 pushing layers 3.8s done
+#11 pushing manifest for ghcr.io/karl2403/pennylesstrack:latest@sha256:b02a50db61da78756266ec3d3441e5a2e8f28b5cb440d710706b417dc24a7a2c
+#11 pushing manifest for ghcr.io/karl2403/pennylesstrack:latest@sha256:b02a50db61da78756266ec3d3441e5a2e8f28b5cb440d710706b417dc24a7a2c 1.6s done
+#11 pushing layers 0.3s done
+#11 pushing manifest for ghcr.io/karl2403/pennylesstrack:sha-3c67385@sha256:b02a50db61da78756266ec3d3441e5a2e8f28b5cb440d710706b417dc24a7a2c
+#11 pushing manifest for ghcr.io/karl2403/pennylesstrack:sha-3c67385@sha256:b02a50db61da78756266ec3d3441e5a2e8f28b5cb440d710706b417dc24a7a2c 0.7s done
+#11 DONE 7.8s
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+sha256:b02a50db61da78756266ec3d3441e5a2e8f28b5cb440d710706b417dc24a7a2c
+sha256:b02a50db61da78756266ec3d3441e5a2e8f28b5cb440d710706b417dc24a7a2c
+{
+  "buildx.build.provenance": {
+    "builder": {
+      "id": "https://github.com/Karl2403/PennylessTrack/actions/runs/50121399564/attempts/1"
+    },
+    "buildType": "https://mobyproject.org/buildkit@v1",
+    "materials": [
+      {
+        "uri": "pkg:docker/python@3.11-slim?platform=linux%2Famd64",
+        "digest": {
+          "sha256": "7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34"
+        }
+      }
+    ],
+    "invocation": {
+      "configSource": {
+        "entryPoint": "Dockerfile"
+      },
+      "parameters": {
+        "frontend": "dockerfile.v0",
+        "args": {
+          "label:org.opencontainers.image.created": "2026-12-17T18:04:38.394Z",
+          "label:org.opencontainers.image.description": "",
+          "label:org.opencontainers.image.licenses": "",
+          "label:org.opencontainers.image.revision": "3c67385834196d91e9a27fb0c497eb549a36dfb6",
+          "label:org.opencontainers.image.source": "https://github.com/Karl2403/PennylessTrack",
+          "label:org.opencontainers.image.title": "PennylessTrack",
+          "label:org.opencontainers.image.url": "https://github.com/Karl2403/PennylessTrack",
+          "label:org.opencontainers.image.version": "latest"
+        },
+        "locals": [
+          {
+            "name": "context"
+          },
+          {
+            "name": "dockerfile"
+          }
+        ],
+        "root": {
+          "configSource": {
+            "path": "Dockerfile"
+          },
+          "request": {
+            "args": {
+              "label:org.opencontainers.image.created": "2026-12-17T18:04:38.394Z",
+              "label:org.opencontainers.image.description": "",
+              "label:org.opencontainers.image.licenses": "",
+              "label:org.opencontainers.image.revision": "3c67385834196d91e9a27fb0c497eb549a36dfb6",
+              "label:org.opencontainers.image.source": "https://github.com/Karl2403/PennylessTrack",
+              "label:org.opencontainers.image.title": "PennylessTrack",
+              "label:org.opencontainers.image.url": "https://github.com/Karl2403/PennylessTrack",
+              "label:org.opencontainers.image.version": "latest",
+              "vcs:localdir:context": ".",
+              "vcs:localdir:dockerfile": ".",
+              "vcs:revision": "3c67385834196d91e9a27fb0c497eb549a36dfb6",
+              "vcs:source": "https://github.com/Karl2403/PennylessTrack"
+            }
+          }
+        },
+        "compatibilityVersion": 30
+      },
+      "environment": {
+        "dockerfileVersion": "1.29.0",
+        "github_actor": "Karl2403",
+        "github_actor_id": "127203260",
+        "github_event_name": "push",
+        "github_event_payload": {
+          "after": "3c67385834196d91e9a27fb0c497eb549a36dfb6",
+          "base_ref": null,
+          "before": "eb814e4b1150d9038fd104c1437ab7f30d06f2d7",
+          "commits": [
+            {
+              "author": {
+                "email": "127203260+Karl2403@users.noreply.github.com",
+                "name": "Carlos Quiles Gil de Avalle",
+                "username": "Karl2403"
+              },
+              "committer": {
+                "email": "127203260+Karl2403@users.noreply.github.com",
+                "name": "Carlos Quiles Gil de Avalle",
+                "username": "Karl2403"
+              },
+              "distinct": true,
+              "id": "3c67385834196d91e9a27fb0c497eb549a36dfb6",
+              "message": "Imagen Docker y publicacion automatica en GHCR\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+              "timestamp": "2026-12-17T19:04:03+01:00",
+              "tree_id": "d5db241fa33ca2c831847cf0296ac60c590978a0",
+              "url": "https://github.com/Karl2403/PennylessTrack/commit/3c67385834196d91e9a27fb0c497eb549a36dfb6"
+            }
+          ],
+          "compare": "https://github.com/Karl2403/PennylessTrack/compare/eb814e4b1150...3c6738583419",
+          "created": false,
+          "deleted": false,
+          "forced": false,
+          "head_commit": {
+            "author": {
+              "email": "127203260+Karl2403@users.noreply.github.com",
+              "name": "Carlos Quiles Gil de Avalle",
+              "username": "Karl2403"
+            },
+            "committer": {
+              "email": "127203260+Karl2403@users.noreply.github.com",
+              "name": "Carlos Quiles Gil de Avalle",
+              "username": "Karl2403"
+            },
+            "distinct": true,
+            "id": "3c67385834196d91e9a27fb0c497eb549a36dfb6",
+            "message": "Imagen Docker y publicacion automatica en GHCR\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>",
+            "timestamp": "2026-12-17T19:04:03+01:00",
+            "tree_id": "d5db241fa33ca2c831847cf0296ac60c590978a0",
+            "url": "https://github.com/Karl2403/PennylessTrack/commit/3c67385834196d91e9a27fb0c497eb549a36dfb6"
+          },
+          "pusher": {
+            "email": "127203260+Karl2403@users.noreply.github.com",
+            "name": "Karl2403"
+          },
+          "ref": "refs/heads/main",
+          "repository": {
+            "allow_forking": true,
+            "archive_url": "https://api.github.com/repos/Karl2403/PennylessTrack/{archive_format}{/ref}",
+            "archived": false,
+            "assignees_url": "https://api.github.com/repos/Karl2403/PennylessTrack/assignees{/user}",
+            "blobs_url": "https://api.github.com/repos/Karl2403/PennylessTrack/git/blobs{/sha}",
+            "branches_url": "https://api.github.com/repos/Karl2403/PennylessTrack/branches{/branch}",
+            "clone_url": "https://github.com/Karl2403/PennylessTrack.git",
+            "collaborators_url": "https://api.github.com/repos/Karl2403/PennylessTrack/collaborators{/collaborator}",
+            "comments_url": "https://api.github.com/repos/Karl2403/PennylessTrack/comments{/number}",
+            "commits_url": "https://api.github.com/repos/Karl2403/PennylessTrack/commits{/sha}",
+            "compare_url": "https://api.github.com/repos/Karl2403/PennylessTrack/compare/{base}...{head}",
+            "contents_url": "https://api.github.com/repos/Karl2403/PennylessTrack/contents/{+path}",
+            "contributors_url": "https://api.github.com/repos/Karl2403/PennylessTrack/contributors",
+            "created_at": 1793122298,
+            "default_branch": "main",
+            "deployments_url": "https://api.github.com/repos/Karl2403/PennylessTrack/deployments",
+            "description": null,
+            "disabled": false,
+            "downloads_url": "https://api.github.com/repos/Karl2403/PennylessTrack/downloads",
+            "events_url": "https://api.github.com/repos/Karl2403/PennylessTrack/events",
+            "fork": false,
+            "forks": 0,
+            "forks_count": 0,
+            "forks_url": "https://api.github.com/repos/Karl2403/PennylessTrack/forks",
+            "full_name": "Karl2403/PennylessTrack",
+            "git_commits_url": "https://api.github.com/repos/Karl2403/PennylessTrack/git/commits{/sha}",
+            "git_refs_url": "https://api.github.com/repos/Karl2403/PennylessTrack/git/refs{/sha}",
+            "git_tags_url": "https://api.github.com/repos/Karl2403/PennylessTrack/git/tags{/sha}",
+            "git_url": "git://github.com/Karl2403/PennylessTrack.git",
+            "has_discussions": false,
+            "has_downloads": true,
+            "has_issues": true,
+            "has_pages": false,
+            "has_projects": true,
+            "has_pull_requests": true,
+            "has_wiki": false,
+            "homepage": null,
+            "hooks_url": "https://api.github.com/repos/Karl2403/PennylessTrack/hooks",
+            "html_url": "https://github.com/Karl2403/PennylessTrack",
+            "id": 1436063892,
+            "is_template": false,
+            "issue_comment_url": "https://api.github.com/repos/Karl2403/PennylessTrack/issues/comments{/number}",
+            "issue_events_url": "https://api.github.com/repos/Karl2403/PennylessTrack/issues/events{/number}",
+            "issues_url": "https://api.github.com/repos/Karl2403/PennylessTrack/issues{/number}",
+            "keys_url": "https://api.github.com/repos/Karl2403/PennylessTrack/keys{/key_id}",
+            "labels_url": "https://api.github.com/repos/Karl2403/PennylessTrack/labels{/name}",
+            "language": "Python",
+            "languages_url": "https://api.github.com/repos/Karl2403/PennylessTrack/languages",
+            "license": null,
+            "master_branch": "main",
+            "merges_url": "https://api.github.com/repos/Karl2403/PennylessTrack/merges",
+            "milestones_url": "https://api.github.com/repos/Karl2403/PennylessTrack/milestones{/number}",
+            "mirror_url": null,
+            "name": "PennylessTrack",
+            "node_id": "R_kgDOVZiYlA",
+            "notifications_url": "https://api.github.com/repos/Karl2403/PennylessTrack/notifications{?since,all,participating}",
+            "open_issues": 3,
+            "open_issues_count": 3,
+            "owner": {
+              "avatar_url": "https://avatars.githubusercontent.com/u/127203260?v=4",
+              "email": "127203260+Karl2403@users.noreply.github.com",
+              "events_url": "https://api.github.com/users/Karl2403/events{/privacy}",
+              "followers_url": "https://api.github.com/users/Karl2403/followers",
+              "following_url": "https://api.github.com/users/Karl2403/following{/other_user}",
+              "gists_url": "https://api.github.com/users/Karl2403/gists{/gist_id}",
+              "gravatar_id": "",
+              "html_url": "https://github.com/Karl2403",
+              "id": 127203260,
+              "login": "Karl2403",
+              "name": "Karl2403",
+              "node_id": "U_kgDOB5T3vA",
+              "organizations_url": "https://api.github.com/users/Karl2403/orgs",
+              "received_events_url": "https://api.github.com/users/Karl2403/received_events",
+              "repos_url": "https://api.github.com/users/Karl2403/repos",
+              "site_admin": false,
+              "starred_url": "https://api.github.com/users/Karl2403/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/Karl2403/subscriptions",
+              "type": "User",
+              "url": "https://api.github.com/users/Karl2403",
+              "user_view_type": "public"
+            },
+            "private": false,
+            "pull_request_creation_policy": "all",
+            "pulls_url": "https://api.github.com/repos/Karl2403/PennylessTrack/pulls{/number}",
+            "pushed_at": 1797530646,
+            "releases_url": "https://api.github.com/repos/Karl2403/PennylessTrack/releases{/id}",
+            "size": 11,
+            "ssh_url": "git@github.com:Karl2403/PennylessTrack.git",
+            "stargazers": 0,
+            "stargazers_count": 0,
+            "stargazers_url": "https://api.github.com/repos/Karl2403/PennylessTrack/stargazers",
+            "statuses_url": "https://api.github.com/repos/Karl2403/PennylessTrack/statuses/{sha}",
+            "subscribers_url": "https://api.github.com/repos/Karl2403/PennylessTrack/subscribers",
+            "subscription_url": "https://api.github.com/repos/Karl2403/PennylessTrack/subscription",
+            "svn_url": "https://github.com/Karl2403/PennylessTrack",
+            "tags_url": "https://api.github.com/repos/Karl2403/PennylessTrack/tags",
+            "teams_url": "https://api.github.com/repos/Karl2403/PennylessTrack/teams",
+            "topics": [],
+            "trees_url": "https://api.github.com/repos/Karl2403/PennylessTrack/git/trees{/sha}",
+            "updated_at": "2026-11-23T16:45:54Z",
+            "url": "https://api.github.com/repos/Karl2403/PennylessTrack",
+            "visibility": "public",
+            "watchers": 0,
+            "watchers_count": 0,
+            "web_commit_signoff_required": false
+          },
+          "sender": {
+            "avatar_url": "https://avatars.githubusercontent.com/u/127203260?v=4",
+            "events_url": "https://api.github.com/users/Karl2403/events{/privacy}",
+            "followers_url": "https://api.github.com/users/Karl2403/followers",
+            "following_url": "https://api.github.com/users/Karl2403/following{/other_user}",
+            "gists_url": "https://api.github.com/users/Karl2403/gists{/gist_id}",
+            "gravatar_id": "",
+            "html_url": "https://github.com/Karl2403",
+            "id": 127203260,
+            "login": "Karl2403",
+            "node_id": "U_kgDOB5T3vA",
+            "organizations_url": "https://api.github.com/users/Karl2403/orgs",
+            "received_events_url": "https://api.github.com/users/Karl2403/received_events",
+            "repos_url": "https://api.github.com/users/Karl2403/repos",
+            "site_admin": false,
+            "starred_url": "https://api.github.com/users/Karl2403/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/Karl2403/subscriptions",
+            "type": "User",
+            "url": "https://api.github.com/users/Karl2403",
+            "user_view_type": "public"
+          }
+        },
+        "github_job": "publish",
+        "github_ref": "refs/heads/main",
+        "github_ref_name": "main",
+        "github_ref_protected": "false",
+        "github_ref_type": "branch",
+        "github_repository": "Karl2403/PennylessTrack",
+        "github_repository_id": "1436063892",
+        "github_repository_owner": "Karl2403",
+        "github_repository_owner_id": "127203260",
+        "github_run_attempt": "1",
+        "github_run_id": "50121399564",
+        "github_run_number": "1",
+        "github_runner_arch": "X64",
+        "github_runner_environment": "github-hosted",
+        "github_runner_image_os": "ubuntu26",
+        "github_runner_image_version": "20261129.15.1",
+        "github_runner_name": "GitHub Actions 1000000118",
+        "github_runner_os": "Linux",
+        "github_runner_tracking_id": "github_ef59deab-1763-46b7-a98c-0f2ff776844f",
+        "github_server_url": "https://github.com",
+        "github_triggering_actor": "Karl2403",
+        "github_workflow": "Test and publish Docker image",
+        "github_workflow_ref": "Karl2403/PennylessTrack/.github/workflows/docker.yml@refs/heads/main",
+        "github_workflow_sha": "3c67385834196d91e9a27fb0c497eb549a36dfb6",
+        "platform": "linux/amd64"
+      }
+    }
+  },
+  "buildx.build.ref": "builder-bc7e5249-fefc-4a19-994f-398812ff54f5/builder-bc7e5249-fefc-4a19-994f-398812ff54f50/ri1kbqu9oosae2l9anbsiyxa8",
+  "containerimage.descriptor": {
+    "mediaType": "application/vnd.oci.image.index.v1+json",
+    "digest": "sha256:b02a50db61da78756266ec3d3441e5a2e8f28b5cb440d710706b417dc24a7a2c",
+    "size": 856
+  },
+  "containerimage.digest": "sha256:b02a50db61da78756266ec3d3441e5a2e8f28b5cb440d710706b417dc24a7a2c",
+  "image.name": "ghcr.io/karl2403/pennylesstrack:latest,ghcr.io/karl2403/pennylesstrack:sha-3c67385"
+}
+builder-bc7e5249-fefc-4a19-994f-398812ff54f5/builder-bc7e5249-fefc-4a19-994f-398812ff54f50/ri1kbqu9oosae2l9anbsiyxa8
+Build summary supported!
+Post job cleanup.
+exporting build record to /home/runner/work/_temp/docker-actions-toolkit-6cY5ix/export
+(node:3010) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[command]/usr/bin/docker buildx history export --builder builder-bc7e5249-fefc-4a19-994f-398812ff54f5 --output /home/runner/work/_temp/docker-actions-toolkit-6cY5ix/export/Karl2403~PennylessTrack~RI1KBQ.dockerbuild ri1kbqu9oosae2l9anbsiyxa8 --finalize
+Build record written to /home/runner/work/_temp/docker-actions-toolkit-6cY5ix/export/Karl2403~PennylessTrack~RI1KBQ.dockerbuild (48.47 KB)
+Uploading Karl2403~PennylessTrack~RI1KBQ.dockerbuild to blob storage
+Beginning upload of artifact content to blob storage
+(node:3010) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Uploaded bytes 49629
+Finished uploading artifact content to blob storage!
+SHA256 hash of uploaded artifact is 4d6f1ce9fb3df3c2c8860f740f37da5d3847730d2bd48d120d00c957fec69f37
+Finalizing artifact upload
+Artifact successfully finalized (17147823224)
+Artifact download URL: https://github.com/Karl2403/PennylessTrack/actions/runs/50121399564/artifacts/17147823224
+Writing summary
+State not set

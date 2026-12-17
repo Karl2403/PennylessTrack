@@ -1,0 +1,102 @@
+with:
+  images: ghcr.io/karl2403/pennylesstrack
+  tags: type=sha
+type=raw,value=latest,enable={{is_default_branch}}
+  context: workflow
+  github-token: ***
+eventName: push
+sha: 3c67385834196d91e9a27fb0c497eb549a36dfb6
+ref: refs/heads/main
+workflow: Test and publish Docker image
+action: meta
+actor: Karl2403
+runNumber: 1
+runId: 50121399564
+commitDate: Thu Dec 17 2026 18:04:03 GMT+0000 (Coordinated Universal Time)
+name=ghcr.io/karl2403/pennylesstrack,enable=true
+type=raw,value=latest,enable={{is_default_branch}},priority=200
+type=sha,prefix=sha-,format=short,enable=true,priority=100
+latest=auto
+prefix=
+prefixLatest=false
+suffix=
+suffixLatest=false
+latest
+ghcr.io/karl2403/pennylesstrack:latest
+ghcr.io/karl2403/pennylesstrack:sha-3c67385
+{
+  "tags": [
+    "ghcr.io/karl2403/pennylesstrack:latest",
+    "ghcr.io/karl2403/pennylesstrack:sha-3c67385"
+  ],
+  "tag-names": [
+    "latest",
+    "sha-3c67385"
+  ],
+  "labels": {
+    "org.opencontainers.image.created": "2026-12-17T18:04:38.394Z",
+    "org.opencontainers.image.description": "",
+    "org.opencontainers.image.licenses": "",
+    "org.opencontainers.image.revision": "3c67385834196d91e9a27fb0c497eb549a36dfb6",
+    "org.opencontainers.image.source": "https://github.com/Karl2403/PennylessTrack",
+    "org.opencontainers.image.title": "PennylessTrack",
+    "org.opencontainers.image.url": "https://github.com/Karl2403/PennylessTrack",
+    "org.opencontainers.image.version": "latest"
+  },
+  "annotations": [
+    "manifest:org.opencontainers.image.created=2026-12-17T18:04:38.394Z",
+    "manifest:org.opencontainers.image.description=",
+    "manifest:org.opencontainers.image.licenses=",
+    "manifest:org.opencontainers.image.revision=3c67385834196d91e9a27fb0c497eb549a36dfb6",
+    "manifest:org.opencontainers.image.source=https://github.com/Karl2403/PennylessTrack",
+    "manifest:org.opencontainers.image.title=PennylessTrack",
+    "manifest:org.opencontainers.image.url=https://github.com/Karl2403/PennylessTrack",
+    "manifest:org.opencontainers.image.version=latest"
+  ]
+}
+{
+  "target": {
+    "docker-metadata-action": {
+      "tags": [
+        "ghcr.io/karl2403/pennylesstrack:latest",
+        "ghcr.io/karl2403/pennylesstrack:sha-3c67385"
+      ],
+      "args": {
+        "DOCKER_META_IMAGES": "ghcr.io/karl2403/pennylesstrack",
+        "DOCKER_META_VERSION": "latest"
+      }
+    }
+  }
+}
+{
+  "target": {
+    "docker-metadata-action": {
+      "labels": {
+        "org.opencontainers.image.created": "2026-12-17T18:04:38.394Z",
+        "org.opencontainers.image.description": "",
+        "org.opencontainers.image.licenses": "",
+        "org.opencontainers.image.revision": "3c67385834196d91e9a27fb0c497eb549a36dfb6",
+        "org.opencontainers.image.source": "https://github.com/Karl2403/PennylessTrack",
+        "org.opencontainers.image.title": "PennylessTrack",
+        "org.opencontainers.image.url": "https://github.com/Karl2403/PennylessTrack",
+        "org.opencontainers.image.version": "latest"
+      }
+    }
+  }
+}
+{
+  "target": {
+    "docker-metadata-action": {
+      "annotations": [
+        "manifest:org.opencontainers.image.created=2026-12-17T18:04:38.394Z",
+        "manifest:org.opencontainers.image.description=",
+        "manifest:org.opencontainers.image.licenses=",
+        "manifest:org.opencontainers.image.revision=3c67385834196d91e9a27fb0c497eb549a36dfb6",
+        "manifest:org.opencontainers.image.source=https://github.com/Karl2403/PennylessTrack",
+        "manifest:org.opencontainers.image.title=PennylessTrack",
+        "manifest:org.opencontainers.image.url=https://github.com/Karl2403/PennylessTrack",
+        "manifest:org.opencontainers.image.version=latest"
+      ]
+    }
+  }
+}

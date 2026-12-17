@@ -11,6 +11,7 @@ jobs:
       IMAGE: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - name: Preparar servidor (Nginx, login GHCR) y publicar version 1.0
         run: |
           set -x
@@ -18,7 +19,7 @@ jobs:
           nginx -v; docker --version; systemctl --version | head -1
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker build -q -t "$IMAGE" . && docker push -q "$IMAGE"
+          docker buildx build --push --provenance=false -q -t "$IMAGE" .
       - name: Evidencia 1 y 2 - primera version en blue y Nginx
         run: |
           set -x
@@ -58,7 +59,7 @@ jobs:
           set -x
           echo '--- ANTES del sondeo ---'; curl --fail --show-error http://localhost/version; echo; cat /var/lib/blue-green/active
           rm -rf /tmp/b11 && cp -r . /tmp/b11 && sed -i 's/VERSION = "1.0"/VERSION = "1.1"/' /tmp/b11/app/main.py
-          docker build -q -t "$IMAGE" /tmp/b11 && docker push -q "$IMAGE"
+          docker buildx build --push --provenance=false -q -t "$IMAGE" /tmp/b11
           date -u +'publicada 1.1 a las %T'
           seen=0
           for i in $(seq 1 40); do
@@ -82,7 +83,7 @@ jobs:
           rm -rf /tmp/bbad && cp -r . /tmp/bbad
           sed -i 's/VERSION = "1.0"/VERSION = "1.2-rota"/; s/from fastapi import FastAPI/from fastapi import FastAPI, HTTPException/; s/return {"status": "ok"}/raise HTTPException(status_code=500, detail="roto")/' /tmp/bbad/app/main.py
           cat /tmp/bbad/app/main.py
-          docker build -q -t "$IMAGE" /tmp/bbad && docker push -q "$IMAGE"
+          docker buildx build --push --provenance=false -q -t "$IMAGE" /tmp/bbad
           date -u +'publicada candidata rota a las %T'
           # esperar a que el servicio la intente (sondeo cada minuto + hasta 60 s de comprobaciones)
           for i in $(seq 1 30); do
@@ -98,7 +99,7 @@ jobs:
         run: |
           set -x
           rm -rf /tmp/b12 && cp -r . /tmp/b12 && sed -i 's/VERSION = "1.0"/VERSION = "1.2"/' /tmp/b12/app/main.py
-          docker build -q -t "$IMAGE" /tmp/b12 && docker push -q "$IMAGE"
+          docker buildx build --push --provenance=false -q -t "$IMAGE" /tmp/b12
           for i in $(seq 1 40); do
             v=$(curl -fs http://localhost/version || true); echo "$v"
             echo "$v" | grep -q '"1.2"' && break; sleep 10
