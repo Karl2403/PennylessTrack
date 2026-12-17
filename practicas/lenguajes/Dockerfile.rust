@@ -1,0 +1,8 @@
+# Imagen oficial de Rust en Docker Hub
+FROM rust:1.83-slim
+
+WORKDIR /laboratorio
+
+COPY main.rs /laboratorio/main.rs
+
+CMD ["/bin/bash"]

@@ -1,0 +1,70 @@
+^[[36;1mset -x^[[0m
+^[[36;1mdocker --version^[[0m
+^[[36;1mmkdir sandbox-lab && cd sandbox-lab^[[0m
+^[[36;1mecho "Frase de prueba para el laboratorio sandbox" > entrada.txt^[[0m
+^[[36;1mls -la^[[0m
+^[[36;1mecho '### 2-3. Montaje SOLO LECTURA: leer entrada.txt'^[[0m
+^[[36;1mdocker run --rm -v "$PWD":/datos:ro alpine sh -c 'cat /datos/entrada.txt; mount | grep /datos'^[[0m
+^[[36;1mecho '### 4. Intentar crear y modificar con :ro'^[[0m
+^[[36;1mdocker run --rm -v "$PWD":/datos:ro alpine sh -c 'touch /datos/nuevo.txt; echo "exit=$?"; echo hack >> /datos/entrada.txt; echo "exit=$?"' || true^[[0m
+^[[36;1mecho '### 5. Repetir con permiso de ESCRITURA (rw)'^[[0m
+^[[36;1mdocker run --rm -v "$PWD":/datos:rw alpine sh -c 'touch /datos/nuevo.txt; echo "touch exit=$?"; echo "modificado desde el contenedor" >> /datos/entrada.txt; echo "append exit=$?"; id'^[[0m
+^[[36;1mecho '### 7. Estado de la carpeta en el anfitrion tras finalizar'^[[0m
+^[[36;1mls -la; cat entrada.txt^[[0m
+^[[36;1mecho '### Extra: contenedor ro + usuario no root + sin red + sin capabilities'^[[0m
+^[[36;1mdocker run --rm --network none --cap-drop ALL --read-only --user 1000:1000 -v "$PWD":/datos:ro alpine sh -c 'cat /datos/entrada.txt; touch /datos/x 2>&1; wget -T2 -q -O- http://example.com 2>&1 | head -1'  || true^[[0m
++ docker --version
+Docker version 29.4.2, build 055a478
++ mkdir sandbox-lab
++ cd sandbox-lab
++ echo 'Frase de prueba para el laboratorio sandbox'
++ ls -la
+total 12
+drwxr-xr-x  2 runner runner 4096 Dec 17 18:17 .
+drwxr-xr-x 10 runner runner 4096 Dec 17 18:17 ..
+-rw-r--r--  1 runner runner   44 Dec 17 18:17 entrada.txt
++ echo '### 2-3. Montaje SOLO LECTURA: leer entrada.txt'
+### 2-3. Montaje SOLO LECTURA: leer entrada.txt
++ docker run --rm -v /home/runner/work/PennylessTrack/PennylessTrack/sandbox-lab:/datos:ro alpine sh -c 'cat /datos/entrada.txt; mount | grep /datos'
+Unable to find image 'alpine:latest' locally
+latest: Pulling from library/alpine
+da0a1c98e295: Pulling fs layer
+da0a1c98e295: Download complete
+19992df94a42: Download complete
+da0a1c98e295: Pull complete
+3110d30f97bb: Download complete
+Digest: sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+Status: Downloaded newer image for alpine:latest
+Frase de prueba para el laboratorio sandbox
+/dev/root on /datos type ext4 (ro,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback)
++ echo '### 4. Intentar crear y modificar con :ro'
+### 4. Intentar crear y modificar con :ro
++ docker run --rm -v /home/runner/work/PennylessTrack/PennylessTrack/sandbox-lab:/datos:ro alpine sh -c 'touch /datos/nuevo.txt; echo "exit=$?"; echo hack >> /datos/entrada.txt; echo "exit=$?"'
+touch: /datos/nuevo.txt: Read-only file system
+exit=1
+exit=1
+sh: line 0: can't create /datos/entrada.txt: Read-only file system
++ echo '### 5. Repetir con permiso de ESCRITURA (rw)'
+### 5. Repetir con permiso de ESCRITURA (rw)
++ docker run --rm -v /home/runner/work/PennylessTrack/PennylessTrack/sandbox-lab:/datos:rw alpine sh -c 'touch /datos/nuevo.txt; echo "touch exit=$?"; echo "modificado desde el contenedor" >> /datos/entrada.txt; echo "append exit=$?"; id'
+touch exit=0
+append exit=0
+uid=0(root) gid=0(root) groups=0(root),0(root),1(bin),2(daemon),3(sys),4(adm),6(disk),10(wheel),11(floppy),20(dialout),26(tape),27(video)
++ echo '### 7. Estado de la carpeta en el anfitrion tras finalizar'
+### 7. Estado de la carpeta en el anfitrion tras finalizar
++ ls -la
+total 12
+drwxr-xr-x  2 runner runner 4096 Dec 17 18:17 .
+drwxr-xr-x 10 runner runner 4096 Dec 17 18:17 ..
+-rw-r--r--  1 runner runner   75 Dec 17 18:17 entrada.txt
+-rw-r--r--  1 root   root      0 Dec 17 18:17 nuevo.txt
++ cat entrada.txt
+Frase de prueba para el laboratorio sandbox
+modificado desde el contenedor
++ echo '### Extra: contenedor ro + usuario no root + sin red + sin capabilities'
+### Extra: contenedor ro + usuario no root + sin red + sin capabilities
++ docker run --rm --network none --cap-drop ALL --read-only --user 1000:1000 -v /home/runner/work/PennylessTrack/PennylessTrack/sandbox-lab:/datos:ro alpine sh -c 'cat /datos/entrada.txt; touch /datos/x 2>&1; wget -T2 -q -O- http://example.com 2>&1 | head -1'
+Frase de prueba para el laboratorio sandbox
+modificado desde el contenedor
+touch: /datos/x: Read-only file system
+wget: bad address 'example.com'

@@ -1,0 +1,47 @@
+^[[36;1mset -x^[[0m
+^[[36;1msed "s#__IMAGE__#$IMAGE#" practicas/blue-green/deploy-blue-green | sudo tee /usr/local/sbin/deploy-blue-green >/dev/null^[[0m
+^[[36;1msudo chown root:root /usr/local/sbin/deploy-blue-green^[[0m
+^[[36;1msudo chmod 750 /usr/local/sbin/deploy-blue-green^[[0m
+^[[36;1msudo cp practicas/blue-green/blue-green-deploy.service practicas/blue-green/blue-green-deploy.timer /etc/systemd/system/^[[0m
+^[[36;1msudo systemctl daemon-reload^[[0m
+^[[36;1msudo systemctl enable --now blue-green-deploy.timer^[[0m
+^[[36;1msystemctl list-timers blue-green-deploy.timer --no-pager^[[0m
+^[[36;1mecho '--- blue-green-deploy.timer ---'; cat /etc/systemd/system/blue-green-deploy.timer^[[0m
+^[[36;1msleep 20^[[0m
+^[[36;1msudo journalctl -u blue-green-deploy.service --no-pager | tail -8^[[0m
+  IMAGE: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
++ sed s#__IMAGE__#ghcr.io/karl2403/pennylesstrack-bg-lab:latest# practicas/blue-green/deploy-blue-green
++ sudo tee /usr/local/sbin/deploy-blue-green
++ sudo chown root:root /usr/local/sbin/deploy-blue-green
++ sudo chmod 750 /usr/local/sbin/deploy-blue-green
++ sudo cp practicas/blue-green/blue-green-deploy.service practicas/blue-green/blue-green-deploy.timer /etc/systemd/system/
++ sudo systemctl daemon-reload
++ sudo systemctl enable --now blue-green-deploy.timer
+Created symlink '/etc/systemd/system/timers.target.wants/blue-green-deploy.timer' → '/etc/systemd/system/blue-green-deploy.timer'.
++ systemctl list-timers blue-green-deploy.timer --no-pager
+NEXT                        LEFT LAST PASSED UNIT                    ACTIVATES
+Thu 2026-12-17 18:17:30 UTC  12s -         - blue-green-deploy.timer blue-green-deploy.service
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
++ echo '--- blue-green-deploy.timer ---'
+--- blue-green-deploy.timer ---
++ cat /etc/systemd/system/blue-green-deploy.timer
+[Unit]
+Description=Buscar periódicamente nuevas versiones de la aplicación
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+Persistent=true
+[Install]
+WantedBy=timers.target
++ sleep 20
++ sudo journalctl -u blue-green-deploy.service --no-pager
++ tail -8
+Dec 17 18:17:30 runnervmee2he systemd[1]: Starting blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación...
+Dec 17 18:17:31 runnervmee2he deploy-blue-green[3191]: latest: Pulling from karl2403/pennylesstrack-bg-lab
+Dec 17 18:17:31 runnervmee2he deploy-blue-green[3191]: Digest: sha256:fffaf1e1009c371d5bfb66b9859445541757decf3d3c3d671d117ad26a6a7f8e
+Dec 17 18:17:31 runnervmee2he deploy-blue-green[3191]: Status: Image is up to date for ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+Dec 17 18:17:31 runnervmee2he deploy-blue-green[3191]: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+Dec 17 18:17:31 runnervmee2he deploy-blue-green[3188]: Sin cambios: ghcr.io/karl2403/pennylesstrack-bg-lab:latest ya está desplegada (sha256:fffaf1e1009c371d5bfb66b9859445541757decf3d3c3d671d117ad26a6a7f8e)
+Dec 17 18:17:31 runnervmee2he systemd[1]: blue-green-deploy.service: Deactivated successfully.
+Dec 17 18:17:31 runnervmee2he systemd[1]: Finished blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación.

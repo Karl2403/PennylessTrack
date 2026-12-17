@@ -1,0 +1,70 @@
+^[[36;1mset -x^[[0m
+^[[36;1msudo docker pull "$IMAGE"^[[0m
+^[[36;1msudo docker run -d --name app-blue --restart unless-stopped -p 127.0.0.1:8001:8000 "$IMAGE"^[[0m
+^[[36;1mfor i in $(seq 1 20); do curl -fs http://127.0.0.1:8001/health >/dev/null && break; sleep 1; done^[[0m
+^[[36;1mcurl --fail --show-error http://127.0.0.1:8001/health; echo^[[0m
+^[[36;1mcurl --fail --show-error http://127.0.0.1:8001/version; echo^[[0m
+^[[36;1mdocker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'^[[0m
+^[[36;1msudo cp practicas/blue-green/app-upstream.conf /etc/nginx/conf.d/app-upstream.conf^[[0m
+^[[36;1msudo cp practicas/blue-green/nginx-site-app /etc/nginx/sites-available/app^[[0m
+^[[36;1msudo ln -sf /etc/nginx/sites-available/app /etc/nginx/sites-enabled/app^[[0m
+^[[36;1msudo rm -f /etc/nginx/sites-enabled/default^[[0m
+^[[36;1msudo install -d -m 755 /var/lib/blue-green^[[0m
+^[[36;1mecho blue | sudo tee /var/lib/blue-green/active >/dev/null^[[0m
+^[[36;1msudo nginx -t^[[0m
+^[[36;1msudo systemctl restart nginx^[[0m
+^[[36;1mcurl --fail --show-error http://localhost/health; echo^[[0m
+^[[36;1mcurl --fail --show-error http://localhost/version; echo^[[0m
+^[[36;1mecho '--- upstream activo ---'; cat /etc/nginx/conf.d/app-upstream.conf^[[0m
+^[[36;1mecho '--- estado ---'; cat /var/lib/blue-green/active^[[0m
+  IMAGE: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
++ sudo docker pull ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+latest: Pulling from karl2403/pennylesstrack-bg-lab
+Digest: sha256:fffaf1e1009c371d5bfb66b9859445541757decf3d3c3d671d117ad26a6a7f8e
+Status: Image is up to date for ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+ghcr.io/karl2403/pennylesstrack-bg-lab:latest
++ sudo docker run -d --name app-blue --restart unless-stopped -p 127.0.0.1:8001:8000 ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+016c74ba23f86823660a6e458fe0f54401ca7f895159285d6aca2def53bf6dc8
+++ seq 1 20
++ for i in $(seq 1 20)
++ curl -fs http://127.0.0.1:8001/health
++ sleep 1
++ for i in $(seq 1 20)
++ curl -fs http://127.0.0.1:8001/health
++ break
++ curl --fail --show-error http://127.0.0.1:8001/health
++ echo
+{"status":"ok"}
++ curl --fail --show-error http://127.0.0.1:8001/version
++ echo
+{"version":"1.0"}
++ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAMES      IMAGE                                           STATUS                           PORTS
+app-blue   ghcr.io/karl2403/pennylesstrack-bg-lab:latest   Up 1 second (health: starting)   127.0.0.1:8001->8000/tcp
++ sudo cp practicas/blue-green/app-upstream.conf /etc/nginx/conf.d/app-upstream.conf
++ sudo cp practicas/blue-green/nginx-site-app /etc/nginx/sites-available/app
++ sudo ln -sf /etc/nginx/sites-available/app /etc/nginx/sites-enabled/app
++ sudo rm -f /etc/nginx/sites-enabled/default
++ sudo install -d -m 755 /var/lib/blue-green
++ echo blue
++ sudo tee /var/lib/blue-green/active
++ sudo nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
++ sudo systemctl restart nginx
++ curl --fail --show-error http://localhost/health
++ echo
+{"status":"ok"}
++ curl --fail --show-error http://localhost/version
++ echo
+{"version":"1.0"}
++ echo '--- upstream activo ---'
++ cat /etc/nginx/conf.d/app-upstream.conf
+--- upstream activo ---
+upstream app_backend {
+    server 127.0.0.1:8001;
+}
++ echo '--- estado ---'
+--- estado ---
++ cat /var/lib/blue-green/active
+blue

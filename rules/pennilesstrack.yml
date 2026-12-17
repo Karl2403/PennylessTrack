@@ -14,11 +14,12 @@ rules:
     message: "pickle.loads() deserializa datos no confiables y permite ejecución de código. Usa JSON."
     pattern: pickle.loads(...)
 
-  - id: sql-concatenado-en-execute
+  - id: sql-no-parametrizado-en-execute
     languages: [python]
     severity: ERROR
-    message: "Consulta SQL construida con f-string/concatenación (SQL injection). Usa parámetros: execute(sql, (valor,))."
-    pattern-either:
-      - pattern: $CUR.execute(f"...", ...)
-      - pattern: $CUR.execute("..." + $X, ...)
-      - pattern: $CUR.execute("..." % $X, ...)
+    message: >-
+      execute() recibe una consulta que no es un literal (f-string, concatenación, % o variable):
+      riesgo de SQL injection. Usa consultas parametrizadas: execute("... WHERE x = ?", (valor,)).
+    patterns:
+      - pattern: $CUR.execute($QUERY)
+      - pattern-not: $CUR.execute("...")

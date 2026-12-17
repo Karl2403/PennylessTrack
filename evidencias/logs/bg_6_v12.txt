@@ -1,0 +1,35 @@
+^[[36;1mset -x^[[0m
+^[[36;1mrm -rf /tmp/b12 && cp -r . /tmp/b12 && sed -i 's/VERSION = "1.0"/VERSION = "1.2"/' /tmp/b12/app/main.py^[[0m
+^[[36;1mdocker build -q -t "$IMAGE" /tmp/b12 && docker push -q "$IMAGE"^[[0m
+^[[36;1mfor i in $(seq 1 40); do^[[0m
+^[[36;1m  v=$(curl -fs http://localhost/version || true); echo "$v"^[[0m
+^[[36;1m  echo "$v" | grep -q '"1.2"' && break; sleep 10^[[0m
+^[[36;1mdone^[[0m
+^[[36;1msudo journalctl -u blue-green-deploy.service --no-pager | grep -E "Despliegue completado|Nueva imagen" | tail -4^[[0m
+^[[36;1mcurl --fail --show-error http://localhost/version; echo^[[0m
+^[[36;1mcat /var/lib/blue-green/active^[[0m
+  IMAGE: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
++ rm -rf /tmp/b12
++ cp -r . /tmp/b12
++ sed -i 's/VERSION = "1.0"/VERSION = "1.2"/' /tmp/b12/app/main.py
++ docker build -q -t ghcr.io/karl2403/pennylesstrack-bg-lab:latest /tmp/b12
+sha256:b9763c1739089d48475456b689545d607865c05b19236a687151c43cad4915b0
++ docker push -q ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+{"version":"1.1"}
+{"version":"1.1"}
+{"version":"1.1"}
+{"version":"1.1"}
+{"version":"1.1"}
+{"version":"1.1"}
+{"version":"1.2"}
++ sudo journalctl -u blue-green-deploy.service --no-pager
++ tail -4
+Dec 17 18:19:41 runnervmee2he deploy-blue-green[3986]: Nueva imagen detectada: sha256:7be50888ac265298e89633bab94128f0a4a1279a04c0fe5affe6d5b8d78581d8; preparando blue
+Dec 17 18:20:42 runnervmee2he deploy-blue-green[4426]: Nueva imagen detectada: sha256:7be50888ac265298e89633bab94128f0a4a1279a04c0fe5affe6d5b8d78581d8; preparando blue
+Dec 17 18:21:45 runnervmee2he deploy-blue-green[4998]: Nueva imagen detectada: sha256:b9763c1739089d48475456b689545d607865c05b19236a687151c43cad4915b0; preparando blue
+Dec 17 18:21:47 runnervmee2he deploy-blue-green[4998]: Despliegue completado: blue, versión {"version":"1.2"} (sha256:b9763c1739089d48475456b689545d607865c05b19236a687151c43cad4915b0)
++ curl --fail --show-error http://localhost/version
+{"version":"1.2"}
++ cat /var/lib/blue-green/active
+blue
