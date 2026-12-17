@@ -23,8 +23,9 @@ jobs:
           cd fuzzgoat
           git log -1 --format='commit %H %cd'
           ls; ls in
-          # AFL++ trae afl-gcc/afl-cc; el Makefile usa CC=afl-gcc
-          make 2>&1 | tail -15 || make CC=afl-cc
+          # En AFL++ afl-gcc esta obsoleto y eliminado: se usa afl-gcc-fast (cambio documentado en el informe)
+          make 2>&1 | tail -5 || true
+          make CC=afl-gcc-fast 2>&1 | tail -15
           ls -l fuzzgoat fuzzgoat_ASAN
       - name: Ejecutar AFL durante 10 minutos
         working-directory: fuzzgoat
