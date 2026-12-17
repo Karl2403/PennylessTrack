@@ -30,14 +30,15 @@ jobs:
       - name: Ejecutar AFL durante 10 minutos
         working-directory: fuzzgoat
         env:
-          AFL_NO_UI: "1"
           AFL_SKIP_CPUFREQ: "1"
           AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES: "1"
           AFL_NO_AFFINITY: "1"
+          TERM: xterm
         run: |
           date -u
-          (while sleep 60; do echo "--- $(date -u +%T) fuzzer_stats ---"; grep -E 'run_time|execs_done|execs_per_sec|corpus_count|saved_crashes|bitmap_cvg|stability' out/default/fuzzer_stats 2>/dev/null; done) &
-          timeout -s INT 600 afl-fuzz -i in -o out ./fuzzgoat @@ || true
+          (while sleep 120; do echo "--- $(date -u +%T) fuzzer_stats ---"; grep -E 'run_time|execs_done|execs_per_sec|corpus_count|saved_crashes|bitmap_cvg|stability' out/default/fuzzer_stats 2>/dev/null; done) &
+          # pseudo-terminal 100x36 para poder conservar la pantalla de estado de AFL
+          script -qfec "stty cols 100 rows 36; timeout -s INT 600 afl-fuzz -i in -o out ./fuzzgoat @@" ../afl-ui.typescript > /dev/null || true
           kill %1 || true
           date -u
       - name: Resultados finales
@@ -47,23 +48,33 @@ jobs:
           echo '== listado out/default =='; ls -la out/default out/default/queue | head -60
           echo '== crashes =='; ls -la out/default/crashes
           echo '== plot_data (ultimas lineas) =='; tail -5 out/default/plot_data
-      - name: Reproducir un crash (solo contra fuzzgoat, entorno aislado)
+      - name: Reproducir crashes (solo contra fuzzgoat, entorno aislado)
         working-directory: fuzzgoat
         run: |
-          c=$(ls out/default/crashes/id:* 2>/dev/null | head -1 || true)
-          if [ -z "$c" ]; then echo "NO HAY CRASHES"; exit 0; fi
+          ls out/default/crashes | grep -v README | sed 's/,.*//;s/id:/id /' | head -3 >/dev/null
+          echo "Crashes por señal:"; ls out/default/crashes | grep -o 'sig:[0-9]*' | sort | uniq -c
+          mapfile -t C < <(ls out/default/crashes/id:* 2>/dev/null)
+          if [ "${#C[@]}" -eq 0 ]; then echo "NO HAY CRASHES"; exit 0; fi
+          c="${C[0]}"
           echo "Caso conservado: $c"; xxd "$c" | head -5
-          echo '--- reproduccion con binario instrumentado AFL ---'
-          ./fuzzgoat "$c"; echo "exit code: $?"
-          echo '--- reproduccion con AddressSanitizer ---'
-          ./fuzzgoat_ASAN "$c" 2>&1 | head -25; true
-          echo '--- Vulnerabilidades marcadas en el codigo fuente ---'
-          grep -n -i -E 'vuln|ALLOC|overflow' fuzzgoat.c | head -30
+          for c in "${C[0]}" "${C[1]:-${C[0]}}" "${C[2]:-${C[0]}}"; do
+            echo; echo "=== Reproduccion con binario instrumentado AFL: $(basename "$c") ==="
+            ./fuzzgoat "$c"; echo "exit code: $?" || true
+          done 2>&1 || true
+          c="${C[0]}"
+          echo; echo "=== Reproduccion con AddressSanitizer: $(basename "$c") ==="
+          ./fuzzgoat_ASAN "$c" 2>&1 | head -30 || true
+          echo; echo "=== Vulnerabilidades marcadas en el codigo fuente (fuzzgoat.c) ==="
+          grep -n -i -E 'vuln' fuzzgoat.c | head -30 || true
+      - name: Empaquetar evidencias
+        if: always()
+        run: |
+          mkdir -p ev/crashes && cd fuzzgoat/out/default
+          i=0; for f in crashes/id:*; do i=$((i+1)); cp "$f" "../../../ev/crashes/crash_$(printf %02d $i)_$(echo "$f" | grep -o 'sig:[0-9]*' | tr ':' '_').bin"; done
+          cp fuzzer_stats plot_data ../../../ev/ ; cd ../../..; cp afl-ui.typescript ev/ || true
+          tar czf evidencias-fuzzing.tgz ev
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: evidencias-fuzzing
-          path: |
-            fuzzgoat/out/default/fuzzer_stats
-            fuzzgoat/out/default/plot_data
-            fuzzgoat/out/default/crashes/
+          path: evidencias-fuzzing.tgz
