@@ -1,0 +1,21 @@
+set -x
+cat /etc/os-release | head -2; uname -srm; nproc
+sudo apt-get update -qq && sudo apt-get install -y -qq afl++ gcc make clang llvm lld >/dev/null
+which afl-fuzz afl-gcc-fast afl-clang-fast afl-cc || true
+afl-fuzz -h 2>&1 | head -1
+gcc --version | head -1
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
++ uname -srm
+Linux 7.0.0-1020-azure x86_64
++ nproc
+4
+ systemctl restart hosted-compute-agent.service
++ which afl-fuzz afl-gcc-fast afl-clang-fast afl-cc
+/usr/bin/afl-fuzz
+/usr/bin/afl-gcc-fast
+/usr/bin/afl-clang-fast
+/usr/bin/afl-cc
++ afl-fuzz -h
++ gcc --version
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0

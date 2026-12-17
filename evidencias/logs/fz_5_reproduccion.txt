@@ -1,0 +1,68 @@
+ls out/default/crashes | grep -v README | sed 's/,.*//;s/id:/id /' | head -3 >/dev/null
+echo "Crashes por señal:"; ls out/default/crashes | grep -o 'sig:[0-9]*' | sort | uniq -c
+mapfile -t C < <(ls out/default/crashes/id:* 2>/dev/null)
+if [ "${#C[@]}" -eq 0 ]; then echo "NO HAY CRASHES"; exit 0; fi
+c="${C[0]}"
+echo "Caso conservado: $c"; xxd "$c" | head -5
+for c in "${C[0]}" "${C[1]:-${C[0]}}" "${C[2]:-${C[0]}}"; do
+  echo; echo "=== Reproduccion con binario instrumentado AFL: $(basename "$c") ==="
+  ./fuzzgoat "$c"; echo "exit code: $?" || true
+done 2>&1 || true
+c="${C[0]}"
+echo; echo "=== Reproduccion con AddressSanitizer: $(basename "$c") ==="
+./fuzzgoat_ASAN "$c" 2>&1 | head -30 || true
+echo; echo "=== Vulnerabilidades marcadas en el codigo fuente (fuzzgoat.c) ==="
+grep -n -i -E 'vuln' fuzzgoat.c | head -30 || true
+Crashes por señal:
+     11 sig:06
+      4 sig:11
+Caso conservado: out/default/crashes/id:000000,sig:11,src:000000,time:504,execs:1187,op:havoc,rep:1
+00000000: 7b22 223a 2227 227d 0a                   {"":"'"}.
+=== Reproduccion con binario instrumentado AFL: id:000000,sig:11,src:000000,time:504,execs:1187,op:havoc,rep:1 ===
+/home/runner/work/_temp/146fb39e-eb29-4307-870f-b376ccfc4670.sh: line 7: 1550717 Segmentation fault         (core dumped) ./fuzzgoat "$c"
+exit code: 139
+=== Reproduccion con binario instrumentado AFL: id:000001,sig:06,src:000000,time:853,execs:1759,op:havoc,rep:7 ===
+free(): invalid pointer
+/home/runner/work/_temp/146fb39e-eb29-4307-870f-b376ccfc4670.sh: line 7: 1550726 Aborted                    (core dumped) ./fuzzgoat "$c"
+exit code: 134
+=== Reproduccion con binario instrumentado AFL: id:000002,sig:11,src:000000,time:1827,execs:4041,op:havoc,rep:2 ===
+/home/runner/work/_temp/146fb39e-eb29-4307-870f-b376ccfc4670.sh: line 7: 1550737 Segmentation fault         (core dumped) ./fuzzgoat "$c"
+exit code: 139
+=== Reproduccion con AddressSanitizer: id:000000,sig:11,src:000000,time:504,execs:1187,op:havoc,rep:1 ===
+=================================================================
+==1550749==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7810e19e0019 at pc 0x5d80e8fa5ae3 bp 0x7fff57971a50 sp 0x7fff57971220
+READ of size 10 at 0x7810e19e0019 thread T0
+    #0 0x5d80e8fa5ae2 in puts (/home/runner/work/PennylessTrack/PennylessTrack/fuzzgoat/fuzzgoat_ASAN+0x55ae2) (BuildId: d723a712e891cd913704e41964ee4532c000b7d0)
+    #1 0x5d80e90a6743 in main /home/runner/work/PennylessTrack/PennylessTrack/fuzzgoat/main.c:150:9
+    #2 0x7bf0e282a8c0  (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a8c0) (BuildId: 86304dcc94791043688c314c38955023b3ccc64a)
+    #3 0x7bf0e282a9d7 in __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a9d7) (BuildId: 86304dcc94791043688c314c38955023b3ccc64a)
+    #4 0x5d80e8f7e494 in _start (/home/runner/work/PennylessTrack/PennylessTrack/fuzzgoat/fuzzgoat_ASAN+0x2e494) (BuildId: d723a712e891cd913704e41964ee4532c000b7d0)
+0x7810e19e0019 is located 0 bytes after 9-byte region [0x7810e19e0010,0x7810e19e0019)
+allocated by thread T0 here:
+    #0 0x5d80e9060768 in malloc (/home/runner/work/PennylessTrack/PennylessTrack/fuzzgoat/fuzzgoat_ASAN+0x110768) (BuildId: d723a712e891cd913704e41964ee4532c000b7d0)
+    #1 0x5d80e90a66eb in main /home/runner/work/PennylessTrack/PennylessTrack/fuzzgoat/main.c:129:32
+    #2 0x7bf0e282a8c0  (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a8c0) (BuildId: 86304dcc94791043688c314c38955023b3ccc64a)
+    #3 0x7bf0e282a9d7 in __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a9d7) (BuildId: 86304dcc94791043688c314c38955023b3ccc64a)
+    #4 0x5d80e8f7e494 in _start (/home/runner/work/PennylessTrack/PennylessTrack/fuzzgoat/fuzzgoat_ASAN+0x2e494) (BuildId: d723a712e891cd913704e41964ee4532c000b7d0)
+SUMMARY: AddressSanitizer: heap-buffer-overflow (/home/runner/work/PennylessTrack/PennylessTrack/fuzzgoat/fuzzgoat_ASAN+0x55ae2) (BuildId: d723a712e891cd913704e41964ee4532c000b7d0) in puts
+Shadow bytes around the buggy address:
+  0x7810e19dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7810e19dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7810e19dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7810e19dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7810e19dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7810e19e0000: fa fa 00[01]fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7810e19e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7810e19e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7810e19e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7810e19e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7810e19e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+=== Vulnerabilidades marcadas en el codigo fuente (fuzzgoat.c) ===
+125:	WARNING: Fuzzgoat Vulnerability
+138:/****** END vulnerable code **************************************************/
+246:  WARNING: Fuzzgoat Vulnerability
+259:/****** END vulnerable code **************************************************/
+266:  WARNING: Fuzzgoat Vulnerability
+281:/****** END vulnerable code **************************************************/
+285:  WARNING: Fuzzgoat Vulnerability
+300:/****** END vulnerable code **************************************************/

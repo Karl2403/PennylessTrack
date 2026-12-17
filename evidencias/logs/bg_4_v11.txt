@@ -1,44 +1,37 @@
-^[[36;1mset -x^[[0m
-^[[36;1mecho '--- ANTES del sondeo ---'; curl --fail --show-error http://localhost/version; echo; cat /var/lib/blue-green/active^[[0m
-^[[36;1mrm -rf /tmp/b11 && cp -r . /tmp/b11 && sed -i 's/VERSION = "1.0"/VERSION = "1.1"/' /tmp/b11/app/main.py^[[0m
-^[[36;1mdocker build -q -t "$IMAGE" /tmp/b11 && docker push -q "$IMAGE"^[[0m
-^[[36;1mdate -u +'publicada 1.1 a las %T'^[[0m
-^[[36;1mseen=0^[[0m
-^[[36;1mfor i in $(seq 1 40); do^[[0m
-^[[36;1m  a=$(cat /var/lib/blue-green/active)^[[0m
-^[[36;1m  n=$(docker ps --format '{{.Names}}' | grep -c '^app-')^[[0m
-^[[36;1m  if [ "$n" -ge 2 ] && [ "$seen" -eq 0 ]; then echo '--- docker ps durante la transicion ---'; docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'; seen=1; fi^[[0m
-^[[36;1m  [ "$a" != blue ] && break; sleep 10^[[0m
-^[[36;1mdone^[[0m
-^[[36;1mdate -u +'detectado a las %T'^[[0m
-^[[36;1mecho '--- journal del servicio ---'; sudo journalctl -u blue-green-deploy.service --no-pager | grep -v "^-- " | tail -25^[[0m
-^[[36;1mecho '--- systemctl list-timers ---'; systemctl list-timers blue-green-deploy.timer --no-pager^[[0m
-^[[36;1mecho '--- DESPUES ---'^[[0m
-^[[36;1mcurl --fail --show-error http://localhost/health; echo^[[0m
-^[[36;1mcurl --fail --show-error http://localhost/version; echo^[[0m
-^[[36;1mcat /var/lib/blue-green/active^[[0m
-^[[36;1mcat /etc/nginx/conf.d/app-upstream.conf^[[0m
-^[[36;1mdocker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'^[[0m
+set -x
+echo '--- ANTES del sondeo ---'; curl --fail --show-error http://localhost/version; echo; cat /var/lib/blue-green/active
+rm -rf /tmp/b11 && cp -r . /tmp/b11 && sed -i 's/VERSION = "1.0"/VERSION = "1.1"/' /tmp/b11/app/main.py
+docker buildx build --push --provenance=false -q -t "$IMAGE" /tmp/b11
+date -u +'publicada 1.1 a las %T'
+seen=0
+for i in $(seq 1 40); do
+  a=$(cat /var/lib/blue-green/active)
+  n=$(docker ps --format '{{.Names}}' | grep -c '^app-')
+  if [ "$n" -ge 2 ] && [ "$seen" -eq 0 ]; then echo '--- docker ps durante la transicion ---'; docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'; seen=1; fi
+  [ "$a" != blue ] && break; sleep 10
+done
+date -u +'detectado a las %T'
+echo '--- journal del servicio ---'; sudo journalctl -u blue-green-deploy.service --no-pager | grep -v -E '^-- |GET /(health|version)' | tail -25
+echo '--- systemctl list-timers ---'; systemctl list-timers blue-green-deploy.timer --no-pager
+echo '--- DESPUES ---'
+curl --fail --show-error http://localhost/health; echo
+curl --fail --show-error http://localhost/version; echo
+cat /var/lib/blue-green/active
+cat /etc/nginx/conf.d/app-upstream.conf
+docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
   IMAGE: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
-+ echo '--- ANTES del sondeo ---'
---- ANTES del sondeo ---
 + curl --fail --show-error http://localhost/version
-+ echo
+--- ANTES del sondeo ---
 {"version":"1.0"}
 + cat /var/lib/blue-green/active
 blue
 + rm -rf /tmp/b11
 + cp -r . /tmp/b11
 + sed -i 's/VERSION = "1.0"/VERSION = "1.1"/' /tmp/b11/app/main.py
-+ docker build -q -t ghcr.io/karl2403/pennylesstrack-bg-lab:latest /tmp/b11
-sha256:f0361bd3d1e54a0366e8a5fb49b34ad0077b829812f954b77fe041f2a32aea1c
-+ docker push -q ghcr.io/karl2403/pennylesstrack-bg-lab:latest
-ghcr.io/karl2403/pennylesstrack-bg-lab:latest
-+ date -u '+publicada 1.1 a las %T'
-publicada 1.1 a las 18:17:41
++ docker buildx build --push --provenance=false -q -t ghcr.io/karl2403/pennylesstrack-bg-lab:latest /tmp/b11
+sha256:b1b7fb6dcab5815c2c09e0a4dc49362ce089a223c0753747f9e44cfb8fca4fe6
+publicada 1.1 a las 18:29:54
 + seen=0
-+ '[' 1 -ge 2 ']'
-+ '[' blue '!=' blue ']'
 + '[' 1 -ge 2 ']'
 + '[' blue '!=' blue ']'
 + '[' 1 -ge 2 ']'
@@ -51,66 +44,63 @@ publicada 1.1 a las 18:17:41
 + '[' blue '!=' blue ']'
 + '[' 2 -ge 2 ']'
 + '[' 0 -eq 0 ']'
-+ echo '--- docker ps durante la transicion ---'
 + docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
 --- docker ps durante la transicion ---
-NAMES       IMAGE                                           STATUS                           PORTS
-app-green   ghcr.io/karl2403/pennylesstrack-bg-lab:latest   Up 1 second (health: starting)   127.0.0.1:8002->8000/tcp
-app-blue    fffaf1e1009c                                    Up About a minute (healthy)      127.0.0.1:8001->8000/tcp
+NAMES                                                           IMAGE                                           STATUS                        PORTS
+app-green                                                       ghcr.io/karl2403/pennylesstrack-bg-lab:latest   Up 9 seconds (healthy)        127.0.0.1:8002->8000/tcp
+app-blue                                                        5dcc1a3b0bcd                                    Up About a minute (healthy)   127.0.0.1:8001->8000/tcp
+buildx_buildkit_builder-7d5293b7-4985-4300-9c12-3d234a3d860c0   moby/buildkit:buildx-stable-1                   Up About a minute             
 + seen=1
-+ '[' blue '!=' blue ']'
-+ '[' 2 -ge 2 ']'
-+ '[' 1 -eq 0 ']'
 + '[' green '!=' blue ']'
-+ date -u '+detectado a las %T'
-detectado a las 18:18:52
-+ echo '--- journal del servicio ---'
+detectado a las 18:30:44
 --- journal del servicio ---
 + sudo journalctl -u blue-green-deploy.service --no-pager
-+ grep -v '^-- '
++ grep -v -E '^-- |GET /(health|version)'
 + tail -25
-Dec 17 18:17:30 runnervmee2he systemd[1]: Starting blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación...
-Dec 17 18:17:31 runnervmee2he deploy-blue-green[3191]: latest: Pulling from karl2403/pennylesstrack-bg-lab
-Dec 17 18:17:31 runnervmee2he deploy-blue-green[3191]: Digest: sha256:fffaf1e1009c371d5bfb66b9859445541757decf3d3c3d671d117ad26a6a7f8e
-Dec 17 18:17:31 runnervmee2he deploy-blue-green[3191]: Status: Image is up to date for ghcr.io/karl2403/pennylesstrack-bg-lab:latest
-Dec 17 18:17:31 runnervmee2he deploy-blue-green[3191]: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
-Dec 17 18:17:31 runnervmee2he deploy-blue-green[3188]: Sin cambios: ghcr.io/karl2403/pennylesstrack-bg-lab:latest ya está desplegada (sha256:fffaf1e1009c371d5bfb66b9859445541757decf3d3c3d671d117ad26a6a7f8e)
-Dec 17 18:17:31 runnervmee2he systemd[1]: blue-green-deploy.service: Deactivated successfully.
-Dec 17 18:17:31 runnervmee2he systemd[1]: Finished blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación.
-Dec 17 18:18:39 runnervmee2he systemd[1]: Starting blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación...
-Dec 17 18:18:40 runnervmee2he deploy-blue-green[3511]: latest: Pulling from karl2403/pennylesstrack-bg-lab
-Dec 17 18:18:40 runnervmee2he deploy-blue-green[3511]: Digest: sha256:f0361bd3d1e54a0366e8a5fb49b34ad0077b829812f954b77fe041f2a32aea1c
-Dec 17 18:18:40 runnervmee2he deploy-blue-green[3511]: Status: Image is up to date for ghcr.io/karl2403/pennylesstrack-bg-lab:latest
-Dec 17 18:18:40 runnervmee2he deploy-blue-green[3511]: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
-Dec 17 18:18:40 runnervmee2he deploy-blue-green[3508]: Nueva imagen detectada: sha256:f0361bd3d1e54a0366e8a5fb49b34ad0077b829812f954b77fe041f2a32aea1c; preparando green
-Dec 17 18:18:40 runnervmee2he deploy-blue-green[3545]: a85274de9c954a1df1c65ead2eebde485954ce9400347da1f7d4ff9a3151e7e1
-Dec 17 18:18:42 runnervmee2he deploy-blue-green[3669]: nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
-Dec 17 18:18:42 runnervmee2he deploy-blue-green[3669]: nginx: configuration file /etc/nginx/nginx.conf test is successful
-Dec 17 18:18:42 runnervmee2he deploy-blue-green[3508]: Despliegue completado: green, versión {"version":"1.1"} (sha256:f0361bd3d1e54a0366e8a5fb49b34ad0077b829812f954b77fe041f2a32aea1c)
-Dec 17 18:18:42 runnervmee2he systemd[1]: blue-green-deploy.service: Deactivated successfully.
-Dec 17 18:18:42 runnervmee2he systemd[1]: Finished blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación.
-+ echo '--- systemctl list-timers ---'
+Dec 17 18:29:31 ip-10-0-137-4 deploy-blue-green[3772]: latest: Pulling from karl2403/pennylesstrack-bg-lab
+Dec 17 18:29:31 ip-10-0-137-4 deploy-blue-green[3772]: Digest: sha256:5dcc1a3b0bcd0c80d88387d696388de2fad53017a046a3556a528adcf94edefa
+Dec 17 18:29:31 ip-10-0-137-4 deploy-blue-green[3772]: Status: Image is up to date for ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+Dec 17 18:29:31 ip-10-0-137-4 deploy-blue-green[3772]: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+Dec 17 18:29:32 ip-10-0-137-4 deploy-blue-green[3767]: Sin cambios: ghcr.io/karl2403/pennylesstrack-bg-lab:latest ya está desplegada (sha256:5dcc1a3b0bcd0c80d88387d696388de2fad53017a046a3556a528adcf94edefa)
+Dec 17 18:29:32 ip-10-0-137-4 systemd[1]: blue-green-deploy.service: Deactivated successfully.
+Dec 17 18:29:32 ip-10-0-137-4 systemd[1]: Finished blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación.
+Dec 17 18:30:34 ip-10-0-137-4 systemd[1]: Starting blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación...
+Dec 17 18:30:35 ip-10-0-137-4 deploy-blue-green[4057]: latest: Pulling from karl2403/pennylesstrack-bg-lab
+Dec 17 18:30:35 ip-10-0-137-4 deploy-blue-green[4057]: eaf0e83e0ed3: Pulling fs layer
+Dec 17 18:30:35 ip-10-0-137-4 deploy-blue-green[4057]: 089a0ddf16bb: Pulling fs layer
+Dec 17 18:30:35 ip-10-0-137-4 deploy-blue-green[4057]: 089a0ddf16bb: Download complete
+Dec 17 18:30:35 ip-10-0-137-4 deploy-blue-green[4057]: eaf0e83e0ed3: Download complete
+Dec 17 18:30:35 ip-10-0-137-4 deploy-blue-green[4057]: 089a0ddf16bb: Pull complete
+Dec 17 18:30:35 ip-10-0-137-4 deploy-blue-green[4057]: eaf0e83e0ed3: Pull complete
+Dec 17 18:30:35 ip-10-0-137-4 deploy-blue-green[4057]: Digest: sha256:a0564922734d807820c320126ad75fdb6437b7cebbeb2703e4c6690a921c1332
+Dec 17 18:30:35 ip-10-0-137-4 deploy-blue-green[4057]: Status: Downloaded newer image for ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+Dec 17 18:30:35 ip-10-0-137-4 deploy-blue-green[4057]: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+Dec 17 18:30:35 ip-10-0-137-4 deploy-blue-green[4054]: Nueva imagen detectada: sha256:a0564922734d807820c320126ad75fdb6437b7cebbeb2703e4c6690a921c1332; preparando green
+Dec 17 18:30:35 ip-10-0-137-4 deploy-blue-green[4099]: 5779701561f3e6f3c313f8fb97e6689544847f0a4dcc4302ecdba63bd51c83d3
+Dec 17 18:30:37 ip-10-0-137-4 deploy-blue-green[4200]: nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+Dec 17 18:30:37 ip-10-0-137-4 deploy-blue-green[4200]: nginx: configuration file /etc/nginx/nginx.conf test is successful
+Dec 17 18:30:37 ip-10-0-137-4 deploy-blue-green[4054]: Despliegue completado: green, versión {"version":"1.1"} (sha256:a0564922734d807820c320126ad75fdb6437b7cebbeb2703e4c6690a921c1332)
+Dec 17 18:30:37 ip-10-0-137-4 systemd[1]: blue-green-deploy.service: Deactivated successfully.
+Dec 17 18:30:37 ip-10-0-137-4 systemd[1]: Finished blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación.
 + systemctl list-timers blue-green-deploy.timer --no-pager
 --- systemctl list-timers ---
-NEXT                        LEFT LAST                         PASSED UNIT                    ACTIVATES
-Thu 2026-12-17 18:19:39 UTC  47s Thu 2026-12-17 18:18:39 UTC 12s ago blue-green-deploy.timer blue-green-deploy.service
+NEXT                        LEFT LAST                        PASSED UNIT                    ACTIVATES
+Thu 2026-12-17 18:31:34 UTC  50s Thu 2026-12-17 18:30:34 UTC 9s ago blue-green-deploy.timer blue-green-deploy.service
 1 timers listed.
 Pass --all to see loaded but inactive timers, too.
-+ echo '--- DESPUES ---'
---- DESPUES ---
 + curl --fail --show-error http://localhost/health
-+ echo
+--- DESPUES ---
 {"status":"ok"}
 + curl --fail --show-error http://localhost/version
-+ echo
-{"version":"1.1"}
 + cat /var/lib/blue-green/active
+{"version":"1.1"}
 green
 + cat /etc/nginx/conf.d/app-upstream.conf
 upstream app_backend {
     server 127.0.0.1:8002;
 }
 + docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
-NAMES       IMAGE                                           STATUS                        PORTS
-app-green   ghcr.io/karl2403/pennylesstrack-bg-lab:latest   Up 11 seconds (healthy)       127.0.0.1:8002->8000/tcp
-app-blue    fffaf1e1009c                                    Up About a minute (healthy)   127.0.0.1:8001->8000/tcp
+NAMES                                                           IMAGE                                           STATUS                        PORTS
+app-green                                                       ghcr.io/karl2403/pennylesstrack-bg-lab:latest   Up 9 seconds (healthy)        127.0.0.1:8002->8000/tcp
+app-blue                                                        5dcc1a3b0bcd                                    Up About a minute (healthy)   127.0.0.1:8001->8000/tcp
+buildx_buildkit_builder-7d5293b7-4985-4300-9c12-3d234a3d860c0   moby/buildkit:buildx-stable-1                   Up About a minute             

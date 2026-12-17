@@ -54,11 +54,11 @@ firejail version 0.9.72
 docker0
 + ip -br a
 lo               UNKNOWN        127.0.0.1/8 ::1/128 
-eth0             UP             10.1.0.227/20 metric 100 fe80::7eed:8dff:fe3b:a26b/64 
+eth0             UP             10.x.x.x/20 metric 100 fe80::xxxx/64 
 + echo '### Ejecucion con Firejail --net=none --private=lab-home'
 + firejail --net=none --private=/home/runner/lab_sandbox/lab-home /opt/lab-script/script_mantenimiento.sh
 ens1             UP             
-docker0          DOWN           172.17.0.1/16 fe80::582a:e4ff:fe3f:b691/64 
+docker0          DOWN           172.17.0.1/16 fe80::xxxx/64 
 ### Ejecucion con Firejail --net=none --private=lab-home
 Warning: networking feature is disabled in Firejail configuration file
 ** Note: you can use --noprofile to disable default.profile **

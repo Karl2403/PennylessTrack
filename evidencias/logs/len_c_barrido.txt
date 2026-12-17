@@ -1,0 +1,86 @@
+docker run --rm --cap-add=SYS_PTRACE --security-opt seccomp=unconfined pps-lab-c:1.0 bash -c '
+gcc -fno-stack-protector -z execstack -no-pie vuln_c.c -o v_inseguro
+gcc -fstack-protector-strong -no-pie vuln_c.c -o v_canario
+gcc -O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now vuln_c.c -o v_hard
+for n in 16 24 28 29 32 48; do
+  A=$(head -c $n /dev/zero | tr "\\0" A)
+  for b in v_inseguro v_canario v_hard; do
+    echo "=== $b con $n caracteres ==="
+    ./$b $A 2>&1 | cut -c1-80; echo "exit=${PIPESTATUS[0]}"
+  done
+done
+echo "=== checksec manual (readelf) ==="
+for b in v_inseguro v_canario v_hard; do echo "-- $b"; readelf -h $b | grep Type; readelf -lW $b | grep -E "GNU_STACK|GNU_RELRO"; (readelf -sW $b | grep -E "__stack_chk_fail|__strcpy_chk" || echo "sin __stack_chk_fail / __strcpy_chk"); done
+'
+=== v_inseguro con 16 caracteres ===
+Usuario estándar: AAAAAAAAAAAAAAAA
+exit=0
+=== v_canario con 16 caracteres ===
+Usuario estándar: AAAAAAAAAAAAAAAA
+exit=0
+=== v_hard con 16 caracteres ===
+*** buffer overflow detected ***: terminated
+exit=134
+=== v_inseguro con 24 caracteres ===
+Usuario estándar: AAAAAAAAAAAAAAAAAAAAAAAA
+exit=0
+=== v_canario con 24 caracteres ===
+Usuario estándar: AAAAAAAAAAAAAAAAAAAAAAAA
+exit=0
+=== v_hard con 24 caracteres ===
+*** buffer overflow detected ***: terminated
+exit=134
+=== v_inseguro con 28 caracteres ===
+Usuario estándar: AAAAAAAAAAAAAAAAAAAAAAAAAAAA
+exit=0
+=== v_canario con 28 caracteres ===
+*** stack smashing detected ***: terminated
+exit=134
+=== v_hard con 28 caracteres ===
+*** buffer overflow detected ***: terminated
+exit=134
+=== v_inseguro con 29 caracteres ===
+[ALERTA] Acceso privilegiado concedido a: AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+exit=0
+=== v_canario con 29 caracteres ===
+*** stack smashing detected ***: terminated
+exit=134
+=== v_hard con 29 caracteres ===
+*** buffer overflow detected ***: terminated
+exit=134
+=== v_inseguro con 32 caracteres ===
+exit=139
+=== v_canario con 32 caracteres ===
+*** stack smashing detected ***: terminated
+exit=134
+=== v_hard con 32 caracteres ===
+*** buffer overflow detected ***: terminated
+exit=134
+=== v_inseguro con 48 caracteres ===
+exit=139
+=== v_canario con 48 caracteres ===
+*** stack smashing detected ***: terminated
+exit=134
+=== v_hard con 48 caracteres ===
+*** buffer overflow detected ***: terminated
+exit=134
+=== checksec manual (readelf) ===
+-- v_inseguro
+  Type:                              EXEC (Executable file)
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RWE 0x10
+  GNU_RELRO      0x002de8 0x0000000000403de8 0x0000000000403de8 0x000218 0x000218 R   0x1
+sin __stack_chk_fail / __strcpy_chk
+-- v_canario
+  Type:                              EXEC (Executable file)
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+  GNU_RELRO      0x002de8 0x0000000000403de8 0x0000000000403de8 0x000218 0x000218 R   0x1
+     3: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __stack_chk_fail@GLIBC_2.4 (4)
+    23: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __stack_chk_fail@GLIBC_2.4
+-- v_hard
+  Type:                              DYN (Position-Independent Executable file)
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10
+  GNU_RELRO      0x002d98 0x0000000000003d98 0x0000000000003d98 0x000268 0x000268 R   0x1
+     3: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __stack_chk_fail@GLIBC_2.4 (3)
+     5: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __strcpy_chk@GLIBC_2.3.4 (4)
+    23: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __stack_chk_fail@GLIBC_2.4
+    31: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND __strcpy_chk@GLIBC_2.3.4

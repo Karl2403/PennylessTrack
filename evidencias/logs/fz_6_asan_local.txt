@@ -1,0 +1,41 @@
+gcc (Debian 16.2.0-5) 16.2.0
+  diff> 129c129
+  diff> <         file_contents = (char*)malloc(filestatus.st_size);
+  diff> ---
+  diff> >         file_contents = (char*)calloc(filestatus.st_size + 1, 1);
+
+=== asan_orig (main.c original de Fuzzgoat)
+caso                 error ASan             funcion:linea                      contenido
+crash_01_sig_11      heap-buffer-overflow   main main.c:150                    {"":"'"}.
+crash_02_sig_06      invalid-free           json_value_free_ex fuzzgoat.c:302  ""....
+crash_03_sig_11      heap-buffer-overflow   main main.c:150                    {"":16}.
+crash_04_sig_06      heap-buffer-overflow   main main.c:150                    ""
+crash_05_sig_06      invalid-free           json_value_free_ex fuzzgoat.c:302  ..""....
+crash_06_sig_11      heap-buffer-overflow   main main.c:150                    {"":6.}.
+crash_07_sig_06      heap-buffer-overflow   main main.c:150                    "".
+crash_08_sig_06      heap-buffer-overflow   main main.c:150                    ....""
+crash_09_sig_06      heap-buffer-overflow   main main.c:150                        ""
+crash_10_sig_06      heap-buffer-overflow   main main.c:150                             ""           
+crash_11_sig_06      heap-buffer-overflow   main main.c:150                    "".........
+crash_12_sig_06      heap-use-after-free    json_parse_ex fuzzgoat.c:643       [].A
+crash_13_sig_06      heap-buffer-overflow   main main.c:150                    ...............""
+crash_14_sig_06      heap-buffer-overflow   main main.c:150                    [""]
+crash_15_sig_11      heap-buffer-overflow   main main.c:150                    {"":{"":{}}}
+
+=== asan_fix (main.c con el buffer terminado en NUL (solo para analisis))
+caso                 error ASan             funcion:linea                      contenido
+crash_01_sig_11      heap-buffer-overflow   json_value_free_ex fuzzgoat.c:258  {"":"'"}.
+crash_02_sig_06      invalid-free           json_value_free_ex fuzzgoat.c:302  ""....
+crash_03_sig_11      heap-buffer-overflow   json_value_free_ex fuzzgoat.c:258  {"":16}.
+crash_04_sig_06      invalid-free           json_value_free_ex fuzzgoat.c:302  ""
+crash_05_sig_06      invalid-free           json_value_free_ex fuzzgoat.c:302  ..""....
+crash_06_sig_11      heap-buffer-overflow   json_value_free_ex fuzzgoat.c:258  {"":6.}.
+crash_07_sig_06      invalid-free           json_value_free_ex fuzzgoat.c:302  "".
+crash_08_sig_06      invalid-free           json_value_free_ex fuzzgoat.c:302  ....""
+crash_09_sig_06      invalid-free           json_value_free_ex fuzzgoat.c:302      ""
+crash_10_sig_06      SEGVSEGV               json_value_free_ex fuzzgoat.c:302           ""           
+crash_11_sig_06      invalid-free           json_value_free_ex fuzzgoat.c:302  "".........
+crash_12_sig_06      heap-use-after-free    json_parse_ex fuzzgoat.c:643       [].A
+crash_13_sig_06      SEGVSEGV               json_value_free_ex fuzzgoat.c:302  ...............""
+crash_14_sig_06      invalid-free           json_value_free_ex fuzzgoat.c:302  [""]
+crash_15_sig_11      heap-buffer-overflow   json_value_free_ex fuzzgoat.c:258  {"":{"":{}}}

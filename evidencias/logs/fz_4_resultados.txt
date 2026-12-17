@@ -1,0 +1,141 @@
+echo '== fuzzer_stats =='; cat out/default/fuzzer_stats
+echo '== listado out/default =='; ls -la out/default out/default/queue | head -60
+echo '== crashes =='; ls -la out/default/crashes
+echo '== plot_data (ultimas lineas) =='; tail -5 out/default/plot_data
+== fuzzer_stats ==
+start_time        : 1797532178
+last_update       : 1797532775
+run_time          : 596
+fuzzer_pid        : 2678
+cycles_done       : 10
+cycles_wo_finds   : 0
+time_wo_finds     : 63
+fuzz_time         : 592
+calibration_time  : 1
+cmplog_time       : 0
+sync_time         : 0
+trim_time         : 2
+execs_done        : 1541069
+execs_per_sec     : 2581.43
+execs_ps_last_min : 2643.88
+corpus_count      : 612
+corpus_favored    : 115
+corpus_found      : 611
+corpus_imported   : 0
+corpus_variable   : 0
+max_depth         : 19
+cur_item          : 6
+pending_favs      : 0
+pending_total     : 3
+stability         : 100.00%
+bitmap_cvg        : 71.47%
+saved_crashes     : 15
+saved_hangs       : 0
+total_tmout       : 722
+last_find         : 1797532755
+last_crash        : 1797532507
+last_hang         : 0
+execs_since_crash : 697784
+exec_timeout      : 20
+slowest_exec_ms   : 0
+peak_rss_mb       : 0
+cpu_affinity      : -1
+edges_found       : 273
+total_edges       : 382
+var_byte_count    : 0
+havoc_expansion   : 0
+auto_dict_entries : 0
+testcache_size    : 25721
+testcache_count   : 612
+testcache_evict   : 0
+afl_banner        : ./fuzzgoat
+afl_version       : ++4.33c
+target_mode       : shmem_testcase default
+command_line      : afl-fuzz -i in -o out ./fuzzgoat @@
+== listado out/default ==
+out/default:
+total 132
+drwx------ 6 runner runner  4096 Dec 17 18:39 .
+drwx------ 3 runner runner  4096 Dec 17 18:29 ..
+drwx------ 2 runner runner  4096 Dec 17 18:29 .synced
+-rw------- 1 runner runner    14 Dec 17 18:29 cmdline
+drwx------ 2 runner runner  4096 Dec 17 18:35 crashes
+-rw-r--r-- 1 runner runner 12393 Dec 17 18:39 fastresume.bin
+ls: Broken pipe
+-rw------- 1 runner runner   384 Dec 17 18:39 fuzz_bitmap
+-rw------- 1 runner runner   267 Dec 17 18:29 fuzzer_setup
+-rw------- 1 runner runner  1249 Dec 17 18:39 fuzzer_stats
+drwx------ 2 runner runner  4096 Dec 17 18:29 hangs
+-rw------- 1 runner runner  7930 Dec 17 18:39 plot_data
+drwx------ 3 runner runner 65536 Dec 17 18:39 queue
+-rw------- 1 runner runner    18 Dec 17 18:29 target_hash
+out/default/queue:
+total 2524
+drwx------ 3 runner runner 65536 Dec 17 18:39 .
+drwx------ 6 runner runner  4096 Dec 17 18:39 ..
+drwx------ 4 runner runner  4096 Dec 17 18:29 .state
+-rw-r--r-- 2 runner runner     8 Dec 17 18:29 id:000000,time:0,execs:0,orig:seed
+-rw------- 1 runner runner     4 Dec 17 18:33 id:000001,src:000000,time:2,execs:10,op:quick,pos:0,+cov
+-rw------- 1 runner runner     4 Dec 17 18:30 id:000002,src:000000,time:5,execs:18,op:quick,pos:1,+cov
+-rw------- 1 runner runner     8 Dec 17 18:29 id:000003,src:000000,time:8,execs:26,op:quick,pos:2,+cov
+-rw------- 1 runner runner     4 Dec 17 18:30 id:000004,src:000000,time:13,execs:42,op:flip1,pos:0,+cov
+-rw------- 1 runner runner     8 Dec 17 18:29 id:000005,src:000000,time:20,execs:61,op:flip1,pos:1,+cov
+-rw------- 1 runner runner     4 Dec 17 18:30 id:000006,src:000000,time:35,execs:106,op:flip4,pos:0,+cov
+-rw------- 1 runner runner     8 Dec 17 18:29 id:000007,src:000000,time:48,execs:141,op:flip32,pos:2
+-rw------- 1 runner runner     4 Dec 17 18:30 id:000008,src:000000,time:56,execs:165,op:arith8,pos:0,val:-13,+cov
+-rw------- 1 runner runner     4 Dec 17 18:30 id:000009,src:000000,time:63,execs:186,op:arith8,pos:0,val:-21,+cov
+-rw------- 1 runner runner     4 Dec 17 18:30 id:000010,src:000000,time:71,execs:209,op:arith8,pos:0,val:-30,+cov
+-rw------- 1 runner runner     4 Dec 17 18:30 id:000011,src:000000,time:81,execs:237,op:arith8,pos:1,val:+10,+cov
+-rw------- 1 runner runner     8 Dec 17 18:29 id:000012,src:000000,time:90,execs:263,op:arith8,pos:1,val:-21,+cov
+-rw------- 1 runner runner     8 Dec 17 18:29 id:000013,src:000000,time:94,execs:275,op:arith8,pos:1,val:-24,+cov
+-rw------- 1 runner runner     8 Dec 17 18:29 id:000014,src:000000,time:97,execs:284,op:arith8,pos:1,val:-25,+cov
+-rw------- 1 runner runner     4 Dec 17 18:30 id:000015,src:000000,time:124,execs:361,op:arith8,pos:2,val:-34,+cov
+-rw------- 1 runner runner     4 Dec 17 18:31 id:000016,src:000000,time:130,execs:379,op:int8,pos:0,val:+32,+cov
+-rw------- 1 runner runner    12 Dec 17 18:30 id:000017,src:000000,time:215,execs:619,op:havoc,rep:6
+-rw------- 1 runner runner     1 Dec 17 18:29 id:000018,src:000000,time:218,execs:627,op:havoc,rep:5,+cov
+-rw------- 1 runner runner    12 Dec 17 18:30 id:000019,src:000000,time:223,execs:641,op:havoc,rep:2,+cov
+-rw------- 1 runner runner     8 Dec 17 18:35 id:000020,src:000000,time:232,execs:668,op:havoc,rep:2,+cov
+-rw------- 1 runner runner    12 Dec 17 18:31 id:000021,src:000000,time:251,execs:721,op:havoc,rep:4,+cov
+-rw------- 1 runner runner     1 Dec 17 18:29 id:000022,src:000000,time:262,execs:750,op:havoc,rep:4,+cov
+-rw------- 1 runner runner     8 Dec 17 18:33 id:000023,src:000000,time:274,execs:785,op:havoc,rep:2
+-rw------- 1 runner runner    23 Dec 17 18:31 id:000024,src:000000,time:278,execs:795,op:havoc,rep:1
+-rw------- 1 runner runner     4 Dec 17 18:31 id:000025,src:000000,time:286,execs:819,op:havoc,rep:4,+cov
+-rw------- 1 runner runner     4 Dec 17 18:32 id:000026,src:000000,time:290,execs:828,op:havoc,rep:7,+cov
+-rw------- 1 runner runner     4 Dec 17 18:31 id:000027,src:000000,time:293,execs:836,op:havoc,rep:5,+cov
+-rw------- 1 runner runner    16 Dec 17 18:31 id:000028,src:000000,time:340,execs:970,op:havoc,rep:7
+-rw------- 1 runner runner     8 Dec 17 18:29 id:000029,src:000000,time:508,execs:1191,op:havoc,rep:8,+cov
+-rw------- 1 runner runner    12 Dec 17 18:32 id:000030,src:000000,time:571,execs:1325,op:havoc,rep:8
+-rw------- 1 runner runner    11 Dec 17 18:29 id:000031,src:000000,time:608,execs:1400,op:havoc,rep:7,+cov
+-rw------- 1 runner runner    12 Dec 17 18:32 id:000032,src:000000,time:612,execs:1409,op:havoc,rep:2
+-rw------- 1 runner runner     2 Dec 17 18:29 id:000033,src:000000,time:639,execs:1460,op:havoc,rep:3
+-rw------- 1 runner runner     4 Dec 17 18:32 id:000034,src:000000,time:725,execs:1651,op:havoc,rep:6,+cov
+-rw------- 1 runner runner     4 Dec 17 18:30 id:000035,src:000000,time:730,execs:1663,op:havoc,rep:7,+cov
+-rw------- 1 runner runner     4 Dec 17 18:30 id:000036,src:000000,time:750,execs:1714,op:havoc,rep:4,+cov
+-rw------- 1 runner runner     4 Dec 17 18:30 id:000037,src:000000,time:756,execs:1727,op:havoc,rep:4,+cov
+-rw------- 1 runner runner     1 Dec 17 18:29 id:000038,src:000000,time:859,execs:1769,op:havoc,rep:4,+cov
+== crashes ==
+total 72
+drwx------ 2 runner runner 4096 Dec 17 18:35 .
+drwx------ 6 runner runner 4096 Dec 17 18:39 ..
+-rw------- 1 runner runner  528 Dec 17 18:29 README.txt
+-rw------- 1 runner runner    9 Dec 17 18:29 id:000000,sig:11,src:000000,time:504,execs:1187,op:havoc,rep:1
+-rw------- 1 runner runner    6 Dec 17 18:29 id:000001,sig:06,src:000000,time:853,execs:1759,op:havoc,rep:7
+-rw------- 1 runner runner    8 Dec 17 18:29 id:000002,sig:11,src:000000,time:1827,execs:4041,op:havoc,rep:2
+-rw------- 1 runner runner    2 Dec 17 18:29 id:000003,sig:06,src:000000,time:2398,execs:5211,op:havoc,rep:5
+-rw------- 1 runner runner    8 Dec 17 18:29 id:000004,sig:06,src:000000,time:3076,execs:6516,op:havoc,rep:7
+-rw------- 1 runner runner    8 Dec 17 18:29 id:000005,sig:11,src:000000,time:5848,execs:12968,op:havoc,rep:2
+-rw------- 1 runner runner    3 Dec 17 18:29 id:000006,sig:06,src:000000,time:20554,execs:47748,op:havoc,rep:3
+-rw------- 1 runner runner    6 Dec 17 18:30 id:000007,sig:06,src:000155,time:24722,execs:57652,op:havoc,rep:2
+-rw------- 1 runner runner    6 Dec 17 18:30 id:000008,sig:06,src:000046,time:27626,execs:64048,op:havoc,rep:1
+-rw------- 1 runner runner   22 Dec 17 18:30 id:000009,sig:06,src:000174,time:33870,execs:79638,op:havoc,rep:7
+-rw------- 1 runner runner   11 Dec 17 18:30 id:000010,sig:06,src:000278,time:68296,execs:169440,op:havoc,rep:6
+-rw------- 1 runner runner    4 Dec 17 18:30 id:000011,sig:06,src:000143,time:75446,execs:187131,op:havoc,rep:2
+-rw------- 1 runner runner   17 Dec 17 18:31 id:000012,sig:06,src:000203,time:87144,execs:216851,op:havoc,rep:1
+-rw------- 1 runner runner    4 Dec 17 18:34 id:000013,sig:06,src:000035,time:315992,execs:811589,op:havoc,rep:1
+-rw------- 1 runner runner   12 Dec 17 18:35 id:000014,sig:11,src:000268,time:328604,execs:843285,op:havoc,rep:1
+== plot_data (ultimas lineas) ==
+577, 10, 611, 612, 6, 0, 71.47%, 15, 0, 19, 2668.39, 1491745, 273, 15, 0
+582, 10, 608, 612, 3, 0, 71.47%, 15, 0, 19, 2631.97, 1505067, 273, 15, 0
+588, 10, 287, 612, 3, 0, 71.47%, 15, 0, 19, 2489.67, 1517654, 273, 15, 0
+593, 10, 369, 612, 3, 0, 71.47%, 15, 0, 19, 2461.31, 1530628, 273, 15, 0
+596, 10, 6, 612, 3, 0, 71.47%, 15, 0, 19, 2641.56, 1541069, 273, 15, 0

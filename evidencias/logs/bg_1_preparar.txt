@@ -1,19 +1,10 @@
-^[[36;1mset -x^[[0m
-^[[36;1msudo apt-get update -qq && sudo apt-get install -y -qq nginx >/dev/null^[[0m
-^[[36;1mnginx -v; docker --version; systemctl --version | head -1^[[0m
-^[[36;1mecho "***" | docker login ghcr.io -u "Karl2403" --password-stdin^[[0m
-^[[36;1mecho "***" | sudo docker login ghcr.io -u "Karl2403" --password-stdin^[[0m
-^[[36;1mdocker build -q -t "$IMAGE" . && docker push -q "$IMAGE"^[[0m
+set -x
+sudo apt-get update -qq && sudo apt-get install -y -qq nginx >/dev/null
+nginx -v; docker --version; systemctl --version | head -1
+echo "***" | docker login ghcr.io -u "Karl2403" --password-stdin
+echo "***" | sudo docker login ghcr.io -u "Karl2403" --password-stdin
+docker buildx build --push --provenance=false -q -t "$IMAGE" .
   IMAGE: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
-+ sudo apt-get update -qq
-+ sudo apt-get install -y -qq nginx
-Running kernel seems to be up-to-date.
-Restarting services...
-Service restarts being deferred:
- systemctl restart hosted-compute-agent.service
-No containers need to be restarted.
-No user sessions are running outdated binaries.
-No VM guests are running outdated hypervisor (qemu) binaries on this host.
 + nginx -v
 nginx version: nginx/1.28.3 (Ubuntu)
 + docker --version
@@ -21,19 +12,15 @@ Docker version 29.4.2, build 055a478
 + systemctl --version
 + head -1
 systemd 259 (259.9-0ubuntu0.1)
-+ echo ***
 + docker login ghcr.io -u Karl2403 --password-stdin
 Login Succeeded
 WARNING! Your credentials are stored unencrypted in '/home/runner/.docker/config.json'.
 Configure a credential helper to remove this warning. See
 https://docs.docker.com/go/credential-store/
-+ echo ***
 + sudo docker login ghcr.io -u Karl2403 --password-stdin
 Login Succeeded
 WARNING! Your credentials are stored unencrypted in '/root/.docker/config.json'.
 Configure a credential helper to remove this warning. See
 https://docs.docker.com/go/credential-store/
-+ docker build -q -t ghcr.io/karl2403/pennylesstrack-bg-lab:latest .
-sha256:fffaf1e1009c371d5bfb66b9859445541757decf3d3c3d671d117ad26a6a7f8e
-+ docker push -q ghcr.io/karl2403/pennylesstrack-bg-lab:latest
-ghcr.io/karl2403/pennylesstrack-bg-lab:latest
++ docker buildx build --push --provenance=false -q -t ghcr.io/karl2403/pennylesstrack-bg-lab:latest .
+sha256:7cf921ee2a35bd51b165841ea8e24ab182dfb7e3cc3555c0e3c1fe8ff8b1374a

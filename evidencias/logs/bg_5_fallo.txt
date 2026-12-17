@@ -1,19 +1,19 @@
-^[[36;1mset -x^[[0m
-^[[36;1mrm -rf /tmp/bbad && cp -r . /tmp/bbad^[[0m
-^[[36;1msed -i 's/VERSION = "1.0"/VERSION = "1.2-rota"/; s/from fastapi import FastAPI/from fastapi import FastAPI, HTTPException/; s/return {"status": "ok"}/raise HTTPException(status_code=500, detail="roto")/' /tmp/bbad/app/main.py^[[0m
-^[[36;1mcat /tmp/bbad/app/main.py^[[0m
-^[[36;1mdocker build -q -t "$IMAGE" /tmp/bbad && docker push -q "$IMAGE"^[[0m
-^[[36;1mdate -u +'publicada candidata rota a las %T'^[[0m
-^[[36;1m# esperar a que el servicio la intente (sondeo cada minuto + hasta 60 s de comprobaciones)^[[0m
-^[[36;1mfor i in $(seq 1 30); do^[[0m
-^[[36;1m  if sudo journalctl -u blue-green-deploy.service --no-pager | grep -q 'no superó'; then break; fi; sleep 10^[[0m
-^[[36;1mdone^[[0m
-^[[36;1mecho '--- journal del servicio ---'; sudo journalctl -u blue-green-deploy.service --no-pager | grep -v "^-- " | tail -20^[[0m
-^[[36;1mecho '--- la version servida NO cambia ---'^[[0m
-^[[36;1mcurl --fail --show-error http://localhost/version; echo^[[0m
-^[[36;1mcurl --fail --show-error http://localhost/health; echo^[[0m
-^[[36;1mecho '--- color activo ---'; cat /var/lib/blue-green/active^[[0m
-^[[36;1mdocker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'^[[0m
+set -x
+rm -rf /tmp/bbad && cp -r . /tmp/bbad
+sed -i 's/VERSION = "1.0"/VERSION = "1.2-rota"/; s/from fastapi import FastAPI/from fastapi import FastAPI, HTTPException/; s/return {"status": "ok"}/raise HTTPException(status_code=500, detail="roto")/' /tmp/bbad/app/main.py
+cat /tmp/bbad/app/main.py
+docker buildx build --push --provenance=false -q -t "$IMAGE" /tmp/bbad
+date -u +'publicada candidata rota a las %T'
+# esperar a que el servicio la intente (sondeo cada minuto + hasta 60 s de comprobaciones)
+for i in $(seq 1 30); do
+  if sudo journalctl -u blue-green-deploy.service --no-pager | grep -q 'no superó'; then break; fi; sleep 10
+done
+echo '--- journal del servicio ---'; sudo journalctl -u blue-green-deploy.service --no-pager | grep -v -E '^-- |GET /(health|version)' | tail -22
+echo '--- la version servida NO cambia ---'
+curl --fail --show-error http://localhost/version; echo
+curl --fail --show-error http://localhost/health; echo
+echo '--- color activo ---'; cat /var/lib/blue-green/active
+docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
   IMAGE: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
 + rm -rf /tmp/bbad
 + cp -r . /tmp/bbad
@@ -28,39 +28,35 @@ def health():
 @app.get("/version")
 def version():
     return {"version": VERSION}
-+ docker build -q -t ghcr.io/karl2403/pennylesstrack-bg-lab:latest /tmp/bbad
-sha256:7be50888ac265298e89633bab94128f0a4a1279a04c0fe5affe6d5b8d78581d8
-+ docker push -q ghcr.io/karl2403/pennylesstrack-bg-lab:latest
-ghcr.io/karl2403/pennylesstrack-bg-lab:latest
++ docker buildx build --push --provenance=false -q -t ghcr.io/karl2403/pennylesstrack-bg-lab:latest /tmp/bbad
+sha256:8dfab974e8d0405340ec34d86665d4a1c25dccd5be47931638cb69e16fb84c4a
 + date -u '+publicada candidata rota a las %T'
-publicada candidata rota a las 18:18:56
-+ sudo journalctl -u blue-green-deploy.service --no-pager
-+ sudo journalctl -u blue-green-deploy.service --no-pager
-+ sudo journalctl -u blue-green-deploy.service --no-pager
-+ sudo journalctl -u blue-green-deploy.service --no-pager
-+ sudo journalctl -u blue-green-deploy.service --no-pager
-+ sudo journalctl -u blue-green-deploy.service --no-pager
-+ sudo journalctl -u blue-green-deploy.service --no-pager
-+ sudo journalctl -u blue-green-deploy.service --no-pager
-+ sudo journalctl -u blue-green-deploy.service --no-pager
-+ sudo journalctl -u blue-green-deploy.service --no-pager
-+ sudo journalctl -u blue-green-deploy.service --no-pager
-+ sudo journalctl -u blue-green-deploy.service --no-pager
-+ break
+publicada candidata rota a las 18:30:47
 + echo '--- journal del servicio ---'
-+ sudo journalctl -u blue-green-deploy.service --no-pager
 --- journal del servicio ---
-+ tail -20
-Dec 17 18:20:42 runnervmee2he systemd[1]: blue-green-deploy.service: Main process exited, code=exited, status=1/FAILURE
-Dec 17 18:20:42 runnervmee2he systemd[1]: blue-green-deploy.service: Failed with result 'exit-code'.
-Dec 17 18:20:42 runnervmee2he systemd[1]: Failed to start blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación.
-Dec 17 18:20:42 runnervmee2he systemd[1]: Starting blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación...
-Dec 17 18:20:42 runnervmee2he deploy-blue-green[4429]: latest: Pulling from karl2403/pennylesstrack-bg-lab
-Dec 17 18:20:42 runnervmee2he deploy-blue-green[4429]: Digest: sha256:7be50888ac265298e89633bab94128f0a4a1279a04c0fe5affe6d5b8d78581d8
-Dec 17 18:20:42 runnervmee2he deploy-blue-green[4429]: Status: Image is up to date for ghcr.io/karl2403/pennylesstrack-bg-lab:latest
-Dec 17 18:20:42 runnervmee2he deploy-blue-green[4429]: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
-Dec 17 18:20:42 runnervmee2he deploy-blue-green[4426]: Nueva imagen detectada: sha256:7be50888ac265298e89633bab94128f0a4a1279a04c0fe5affe6d5b8d78581d8; preparando blue
-Dec 17 18:20:43 runnervmee2he deploy-blue-green[4461]: 4b342d42f605ae5e809e7d4f0056ae772c6818819a2be2a2a274b226e17abe66
++ tail -22
+Dec 17 18:31:35 ip-10-0-137-4 deploy-blue-green[4459]: b2f92799e0a8: Pull complete
+Dec 17 18:31:35 ip-10-0-137-4 deploy-blue-green[4459]: 718c1719cb8e: Pull complete
+Dec 17 18:31:35 ip-10-0-137-4 deploy-blue-green[4459]: Digest: sha256:98f074f1dee8d829b883660d05140cf8fb1d5b70a8844e8fc0f15a2ada0de1b0
+Dec 17 18:31:35 ip-10-0-137-4 deploy-blue-green[4459]: Status: Downloaded newer image for ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+Dec 17 18:31:35 ip-10-0-137-4 deploy-blue-green[4459]: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+Dec 17 18:31:35 ip-10-0-137-4 deploy-blue-green[4456]: Nueva imagen detectada: sha256:98f074f1dee8d829b883660d05140cf8fb1d5b70a8844e8fc0f15a2ada0de1b0; preparando blue
+Dec 17 18:31:36 ip-10-0-137-4 deploy-blue-green[4571]: 73a9c9def538cbb8ae4cc80562c79bdeb5c064f9413a5b3e729d2db1c7d040a8
+Dec 17 18:32:36 ip-10-0-137-4 deploy-blue-green[4456]: La candidata no superó /health y /version; se conserva green
+Dec 17 18:32:36 ip-10-0-137-4 deploy-blue-green[4836]: INFO:     Started server process [1]
+Dec 17 18:32:36 ip-10-0-137-4 deploy-blue-green[4836]: INFO:     Waiting for application startup.
+Dec 17 18:32:36 ip-10-0-137-4 deploy-blue-green[4836]: INFO:     Application startup complete.
+Dec 17 18:32:36 ip-10-0-137-4 deploy-blue-green[4836]: INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+Dec 17 18:32:36 ip-10-0-137-4 systemd[1]: blue-green-deploy.service: Main process exited, code=exited, status=1/FAILURE
+Dec 17 18:32:36 ip-10-0-137-4 systemd[1]: blue-green-deploy.service: Failed with result 'exit-code'.
+Dec 17 18:32:36 ip-10-0-137-4 systemd[1]: Failed to start blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación.
+Dec 17 18:32:36 ip-10-0-137-4 systemd[1]: Starting blue-green-deploy.service - Comprobar y desplegar una nueva imagen de la aplicación...
+Dec 17 18:32:36 ip-10-0-137-4 deploy-blue-green[4907]: latest: Pulling from karl2403/pennylesstrack-bg-lab
+Dec 17 18:32:36 ip-10-0-137-4 deploy-blue-green[4907]: Digest: sha256:98f074f1dee8d829b883660d05140cf8fb1d5b70a8844e8fc0f15a2ada0de1b0
+Dec 17 18:32:36 ip-10-0-137-4 deploy-blue-green[4907]: Status: Image is up to date for ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+Dec 17 18:32:36 ip-10-0-137-4 deploy-blue-green[4907]: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+Dec 17 18:32:36 ip-10-0-137-4 deploy-blue-green[4899]: Nueva imagen detectada: sha256:98f074f1dee8d829b883660d05140cf8fb1d5b70a8844e8fc0f15a2ada0de1b0; preparando blue
+Dec 17 18:32:36 ip-10-0-137-4 deploy-blue-green[4939]: da43170fbeaa07c6adf8eb3e4bf8aadb0e011e2be3e74df3e521c247b68d05ad
 + echo '--- la version servida NO cambia ---'
 + curl --fail --show-error http://localhost/version
 --- la version servida NO cambia ---
@@ -68,12 +64,13 @@ Dec 17 18:20:43 runnervmee2he deploy-blue-green[4461]: 4b342d42f605ae5e809e7d4f0
 {"version":"1.1"}
 + curl --fail --show-error http://localhost/health
 + echo
++ echo '--- color activo ---'
 {"status":"ok"}
 --- color activo ---
-+ echo '--- color activo ---'
 + cat /var/lib/blue-green/active
 green
 + docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
-NAMES       STATUS                            PORTS
-app-blue    Up 3 seconds (health: starting)   127.0.0.1:8001->8000/tcp
-app-green   Up 2 minutes (healthy)            127.0.0.1:8002->8000/tcp
+NAMES                                                           STATUS                           PORTS
+app-blue                                                        Up 1 second (health: starting)   127.0.0.1:8001->8000/tcp
+app-green                                                       Up 2 minutes (healthy)           127.0.0.1:8002->8000/tcp
+buildx_buildkit_builder-7d5293b7-4985-4300-9c12-3d234a3d860c0   Up 3 minutes                     

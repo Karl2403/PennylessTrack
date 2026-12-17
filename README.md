@@ -38,3 +38,25 @@ PennylessTrack proporciona a los usuarios una herramienta centralizada para moni
    ```bash
    git clone [https://github.com/Karl2403/PennylessTrack.git](https://github.com/Karl2403/PennylessTrack.git)
    cd PennylessTrack
+
+---
+
+## Prácticas de Puesta en Producción Segura
+
+Autor: **Carlos Quiles Gil de Avalle** — Curso de Especialización en Ciberseguridad.
+
+Las entregas en PDF están en [`entregas/`](entregas/). Las evidencias (logs de ejecución, capturas y ficheros de laboratorio) están en [`evidencias/`](evidencias/) y [`practicas/`](practicas/).
+
+| # | Práctica | Entrega (PDF) | Dónde se ejecutó |
+|---|----------|---------------|------------------|
+| 1 | Caja negra: particiones de equivalencia y valores límite | [`01-caja-negra-PE-AVL.pdf`](entregas/01-caja-negra-PE-AVL.pdf) | Local (pytest) |
+| 2 | Complejidad ciclomática | [`02-complejidad-ciclomatica.pdf`](entregas/02-complejidad-ciclomatica.pdf) | Local (Node.js) |
+| 3 | Esqueleto andante (`/health`, `/version`, CI) | [`03-esqueleto-andante.pdf`](entregas/03-esqueleto-andante.pdf) | Local + GitHub Actions |
+| 4 | Imagen Docker y publicación en GHCR | [`04-imagen-docker-GHCR.pdf`](entregas/04-imagen-docker-GHCR.pdf) | GitHub Actions |
+| 5 | Despliegue blue-green | [`05-despliegue-blue-green.pdf`](entregas/05-despliegue-blue-green.pdf) | GitHub Actions (`lab-bluegreen.yml`) |
+| 6 | Semgrep (SAST) | [`06-semgrep-SAST.pdf`](entregas/06-semgrep-SAST.pdf) | GitHub Actions (`semgrep.yml`) |
+| 7 | Fuzzing con AFL sobre Fuzzgoat | [`07-informe-fuzzing.pdf`](entregas/07-informe-fuzzing.pdf) | GitHub Actions (`lab-fuzzing.yml`) |
+| 8 | Sandbox (Docker y Firejail) | [`08-sandbox.pdf`](entregas/08-sandbox.pdf) | GitHub Actions (`lab-sandbox.yml`) |
+| 9 | Matriz comparativa de lenguajes (C, Python, Java, Rust) | [`09-matriz-comparativa-lenguajes.pdf`](entregas/09-matriz-comparativa-lenguajes.pdf) | GitHub Actions (`lab-lenguajes.yml`) |
+
+La rama `demo-vulnerabilidad` contiene código vulnerable a propósito para la práctica de Semgrep; no debe fusionarse en `main`.

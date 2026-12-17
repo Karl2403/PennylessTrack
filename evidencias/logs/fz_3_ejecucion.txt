@@ -1,0 +1,52 @@
+date -u
+(while sleep 120; do echo "--- $(date -u +%T) fuzzer_stats ---"; grep -E 'run_time|execs_done|execs_per_sec|corpus_count|saved_crashes|bitmap_cvg|stability' out/default/fuzzer_stats 2>/dev/null; done) &
+# pseudo-terminal 100x36 para poder conservar la pantalla de estado de AFL
+script -qfec "stty cols 100 rows 36; timeout -s INT 600 afl-fuzz -i in -o out ./fuzzgoat @@" ../afl-ui.typescript > /dev/null || true
+kill %1 || true
+date -u
+  AFL_SKIP_CPUFREQ: 1
+  AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES: 1
+  AFL_NO_AFFINITY: 1
+  TERM: xterm
+Thu Dec 17 18:29:35 UTC 2026
+--- 18:31:35 fuzzer_stats ---
+run_time          : 60
+execs_done        : 148775
+execs_per_sec     : 2478.43
+corpus_count      : 306
+stability         : 100.00%
+bitmap_cvg        : 57.07%
+saved_crashes     : 10
+--- 18:33:35 fuzzer_stats ---
+run_time          : 180
+execs_done        : 462945
+execs_per_sec     : 2567.07
+corpus_count      : 510
+stability         : 100.00%
+bitmap_cvg        : 67.80%
+saved_crashes     : 13
+--- 18:35:35 fuzzer_stats ---
+run_time          : 300
+execs_done        : 771418
+execs_per_sec     : 2567.23
+corpus_count      : 571
+stability         : 100.00%
+bitmap_cvg        : 70.16%
+saved_crashes     : 13
+--- 18:37:35 fuzzer_stats ---
+run_time          : 420
+execs_done        : 1079652
+execs_per_sec     : 2565.41
+corpus_count      : 593
+stability         : 100.00%
+bitmap_cvg        : 71.20%
+saved_crashes     : 15
+--- 18:39:35 fuzzer_stats ---
+run_time          : 541
+execs_done        : 1395673
+execs_per_sec     : 2579.19
+corpus_count      : 606
+stability         : 100.00%
+bitmap_cvg        : 71.20%
+saved_crashes     : 15
+Thu Dec 17 18:39:35 UTC 2026

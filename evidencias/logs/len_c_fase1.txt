@@ -1,0 +1,67 @@
+docker run --rm --cap-add=SYS_PTRACE --security-opt seccomp=unconfined pps-lab-c:1.0 bash -c '
+set -x
+gcc --version | head -1
+echo "### 1a. Sin protecciones (-fno-stack-protector -z execstack -no-pie)"
+gcc -fno-stack-protector -z execstack -no-pie vuln_c.c -o vuln_c_inseguro 2>&1
+./vuln_c_inseguro hola
+./vuln_c_inseguro AAAAAAAAAAAAAAAAAAAAAAAA; echo "exit=$?"
+echo "### 1a-bis. Misma entrada, 16 chars exactos (limite)"
+./vuln_c_inseguro AAAAAAAAAAAAAAA; echo "exit=$?"
+echo "### Disposicion en pila (gdb, direcciones de buffer y es_admin)"
+gcc -g -O0 -fno-stack-protector -z execstack -no-pie vuln_c.c -o vuln_c_dbg
+gdb -q -batch -ex "break procesar_usuario" -ex "run AAAAAAAAAAAAAAAAAAAAAAAA" -ex "next" -ex "next" -ex "print &buffer" -ex "print &es_admin" -ex "print (long)&es_admin-(long)&buffer" -ex "finish" ./vuln_c_dbg 2>&1 | tail -25
+echo "### 1b. Con protecciones por defecto de este gcc (sin flags)"
+gcc vuln_c.c -o vuln_c_defecto; ./vuln_c_defecto AAAAAAAAAAAAAAAAAAAAAAAA; echo "exit=$?"
+echo "### 1c. Con -fstack-protector-strong (valor por defecto de Debian/Ubuntu)"
+gcc -fstack-protector-strong vuln_c.c -o vuln_c_protegido; ./vuln_c_protegido AAAAAAAAAAAAAAAAAAAAAAAA; echo "exit=$?"
+echo "### 1d. Endurecido: -O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now"
+gcc -O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now vuln_c.c -o vuln_c_hard 2>&1; ./vuln_c_hard AAAAAAAAAAAAAAAAAAAAAAAA; echo "exit=$?"
+echo "### Aviso de compilacion con -Wall -Wextra -Wformat-security"
+gcc -Wall -Wextra -O2 -c vuln_c.c -o /dev/null 2>&1 | head
+'
++ gcc --version
+gcc (GCC) 14.3.0
++ gcc -fno-stack-protector -z execstack -no-pie vuln_c.c -o vuln_c_inseguro
+### 1a. Sin protecciones (-fno-stack-protector -z execstack -no-pie)
++ ./vuln_c_inseguro hola
+Usuario estándar: hola
++ ./vuln_c_inseguro AAAAAAAAAAAAAAAAAAAAAAAA
+Usuario estándar: AAAAAAAAAAAAAAAAAAAAAAAA
+exit=0
+### 1a-bis. Misma entrada, 16 chars exactos (limite)
+Usuario estándar: AAAAAAAAAAAAAAA
+exit=0
+### Disposicion en pila (gdb, direcciones de buffer y es_admin)
++ ./vuln_c_inseguro AAAAAAAAAAAAAAA
++ gcc -g -O0 -fno-stack-protector -z execstack -no-pie vuln_c.c -o vuln_c_dbg
++ gdb -q -batch -ex 'break procesar_usuario' -ex 'run AAAAAAAAAAAAAAAAAAAAAAAA' -ex next -ex next -ex 'print &buffer' -ex 'print &es_admin' -ex 'print (long)&es_admin-(long)&buffer' -ex finish ./vuln_c_dbg
++ gcc vuln_c.c -o vuln_c_defecto
+Breakpoint 1 at 0x401142: file vuln_c.c, line 6.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+Breakpoint 1, procesar_usuario (entrada=0x7fffffffecdd 'A' <repeats 24 times>) at vuln_c.c:6
+6	    int es_admin = 0;
+9	    strcpy(buffer, entrada);
+11	    if (es_admin != 0) {
+$1 = (char (*)[16]) 0x7fffffffe960
+$2 = (int *) 0x7fffffffe97c
+$3 = 28
+0x00000000004011bb in main (argc=2, argv=0x7fffffffeab8) at vuln_c.c:20
+20	        procesar_usuario(argv[1]);
+### 1b. Con protecciones por defecto de este gcc (sin flags)
++ ./vuln_c_defecto AAAAAAAAAAAAAAAAAAAAAAAA
+Usuario estándar: AAAAAAAAAAAAAAAAAAAAAAAA
+exit=0
+### 1c. Con -fstack-protector-strong (valor por defecto de Debian/Ubuntu)
++ gcc -fstack-protector-strong vuln_c.c -o vuln_c_protegido
++ ./vuln_c_protegido AAAAAAAAAAAAAAAAAAAAAAAA
+Usuario estándar: AAAAAAAAAAAAAAAAAAAAAAAA
+exit=0
+### 1d. Endurecido: -O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now
++ gcc -O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now vuln_c.c -o vuln_c_hard
++ ./vuln_c_hard AAAAAAAAAAAAAAAAAAAAAAAA
+*** buffer overflow detected ***: terminated
+bash: line 18:    49 Aborted                 (core dumped) ./vuln_c_hard AAAAAAAAAAAAAAAAAAAAAAAA
+exit=134
+### Aviso de compilacion con -Wall -Wextra -Wformat-security
++ gcc -Wall -Wextra -O2 -c vuln_c.c -o /dev/null

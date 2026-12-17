@@ -1,0 +1,30 @@
+docker run --rm -v "$PWD":/src:ro pps-lab-rust:1.0 bash -c '
+set -x
+rustc --version
+rustc main.rs -o main 2>&1
+./main hola
+./main AAAAAAAAAAAAAAAAAAAAAAAA; echo "exit=$?"
+echo "### Variante SIN control (buffer[i] = bytes[i] en bucle)"
+cp /src/main_panic.rs . && rustc main_panic.rs -o main_panic 2>&1
+./main_panic hola
+RUST_BACKTRACE=0 ./main_panic AAAAAAAAAAAAAAAAAAAAAAAA; echo "exit=$?"
+'
++ rustc --version
+rustc 1.83.0 (90b35a623 2024-11-26)
++ rustc main.rs -o main
++ ./main hola
+Usuario estándar: hola
++ ./main AAAAAAAAAAAAAAAAAAAAAAAA
+Usuario estándar: AAAAAAAAAAAAAAAA
+exit=0
+### Variante SIN control (buffer[i] = bytes[i] en bucle)
++ cp /src/main_panic.rs .
++ rustc main_panic.rs -o main_panic
++ ./main_panic hola
+Usuario estándar: hola^@^@^@^@^@^@^@^@^@^@^@^@
++ RUST_BACKTRACE=0
++ ./main_panic AAAAAAAAAAAAAAAAAAAAAAAA
+thread 'main' panicked at main_panic.rs:8:9:
+index out of bounds: the len is 16 but the index is 16
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+exit=101

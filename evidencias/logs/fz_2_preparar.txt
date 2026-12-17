@@ -1,0 +1,48 @@
+set -x
+git clone https://github.com/fuzzstati0n/fuzzgoat.git
+cd fuzzgoat
+git log -1 --format='commit %H %cd'
+ls; ls in
+# En AFL++ afl-gcc esta obsoleto y eliminado: se usa afl-clang-fast (cambio documentado en el informe)
+make 2>&1 | tail -5 || true
+make CC=afl-clang-fast 2>&1 | tail -15
+ls -l fuzzgoat fuzzgoat_ASAN
++ git clone https://github.com/fuzzstati0n/fuzzgoat.git
+Cloning into 'fuzzgoat'...
++ cd fuzzgoat
++ git log -1 '--format=commit %H %cd'
+commit 4a75a74f239514ffdaec499f00f642fdaf897931 Tue Jun 6 20:44:46 2017 -0700
++ ls
+LICENSE
+Makefile
+README.md
+afl-command-line
+fuzzgoat.c
+fuzzgoat.h
+fuzzgoatNoVulns.c
+in
+input-files
+main.c
+seed
++ ls in
+seed
++ make
++ tail -5
+[-] PROGRAM ABORT : afl-gcc/afl-clang are obsolete and has been removed. Use afl-clang-fast/afl-gcc-fast for instrumentation instead.
+         Location : main(), src/afl-cc.c:3605
+make: *** [Makefile:8: all] Error 1
++ make CC=afl-clang-fast
++ tail -15
+afl-clang-fast -o fuzzgoat -I. main.c fuzzgoat.c -lm
+main.c:83:17: warning: enumeration value 'json_null' not handled in switch [-Wswitch]
+   83 |         switch (value->type) {
+      |                 ^~~~~~~~~~~
+1 warning generated.
+afl-clang-fast -fsanitize=address -o fuzzgoat_ASAN -I. main.c fuzzgoat.c -lm
+main.c:83:17: warning: enumeration value 'json_null' not handled in switch [-Wswitch]
+   83 |         switch (value->type) {
+      |                 ^~~~~~~~~~~
+1 warning generated.
++ ls -l fuzzgoat fuzzgoat_ASAN
+-rwxr-xr-x 1 runner runner  144688 Dec 17 18:29 fuzzgoat
+-rwxr-xr-x 1 runner runner 2141880 Dec 17 18:29 fuzzgoat_ASAN
