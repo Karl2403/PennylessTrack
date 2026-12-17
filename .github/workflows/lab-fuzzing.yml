@@ -12,8 +12,8 @@ jobs:
         run: |
           set -x
           cat /etc/os-release | head -2; uname -srm; nproc
-          sudo apt-get update -qq && sudo apt-get install -y -qq afl++ gcc make >/dev/null
-          which afl-fuzz afl-gcc afl-cc || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq afl++ gcc make clang llvm lld >/dev/null
+          which afl-fuzz afl-gcc-fast afl-clang-fast afl-cc || true
           afl-fuzz -h 2>&1 | head -1
           gcc --version | head -1
       - name: Preparar Fuzzgoat
@@ -23,9 +23,9 @@ jobs:
           cd fuzzgoat
           git log -1 --format='commit %H %cd'
           ls; ls in
-          # En AFL++ afl-gcc esta obsoleto y eliminado: se usa afl-gcc-fast (cambio documentado en el informe)
+          # En AFL++ afl-gcc esta obsoleto y eliminado: se usa afl-clang-fast (cambio documentado en el informe)
           make 2>&1 | tail -5 || true
-          make CC=afl-gcc-fast 2>&1 | tail -15
+          make CC=afl-clang-fast 2>&1 | tail -15
           ls -l fuzzgoat fuzzgoat_ASAN
       - name: Ejecutar AFL durante 10 minutos
         working-directory: fuzzgoat

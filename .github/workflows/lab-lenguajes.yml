@@ -34,6 +34,23 @@ jobs:
           echo "### Aviso de compilacion con -Wall -Wextra -Wformat-security"
           gcc -Wall -Wextra -O2 -c vuln_c.c -o /dev/null 2>&1 | head
           '
+      - name: Fase 1 - C (barrido de longitudes y protecciones)
+        working-directory: practicas/lenguajes
+        run: |
+          docker run --rm --cap-add=SYS_PTRACE --security-opt seccomp=unconfined pps-lab-c:1.0 bash -c '
+          gcc -fno-stack-protector -z execstack -no-pie vuln_c.c -o v_inseguro
+          gcc -fstack-protector-strong -no-pie vuln_c.c -o v_canario
+          gcc -O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now vuln_c.c -o v_hard
+          for n in 16 24 28 29 32 48; do
+            A=$(head -c $n /dev/zero | tr "\\0" A)
+            for b in v_inseguro v_canario v_hard; do
+              echo "=== $b con $n caracteres ==="
+              ./$b $A 2>&1 | cut -c1-80; echo "exit=${PIPESTATUS[0]}"
+            done
+          done
+          echo "=== checksec manual (readelf) ==="
+          for b in v_inseguro v_canario v_hard; do echo "-- $b"; readelf -h $b | grep Type; readelf -lW $b | grep -E "GNU_STACK|GNU_RELRO"; (readelf -sW $b | grep -E "__stack_chk_fail|__strcpy_chk" || echo "sin __stack_chk_fail / __strcpy_chk"); done
+          '
   python:
     runs-on: ubuntu-latest
     steps:
