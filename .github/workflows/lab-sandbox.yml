@@ -30,21 +30,23 @@ jobs:
           set -x
           sudo apt-get update -qq && sudo apt-get install -y -qq firejail >/dev/null
           firejail --version | head -1
-          mkdir -p ~/lab_sandbox/lab-home ~/lab_sandbox/original ~/lab_sandbox/script
+          mkdir -p ~/lab_sandbox/lab-home ~/lab_sandbox/original
+          sudo mkdir -p /opt/lab-script
           cd ~/lab_sandbox
           echo "Contenido original del documento importante (prueba)" > original/documento_importante.txt
           cp original/documento_importante.txt lab-home/documento_importante.txt
-          cp $GITHUB_WORKSPACE/practicas/sandbox/script_mantenimiento.sh script/
-          chmod +x script/script_mantenimiento.sh
+          sudo cp $GITHUB_WORKSPACE/practicas/sandbox/script_mantenimiento.sh /opt/lab-script/
+          sudo chmod 755 /opt/lab-script/script_mantenimiento.sh
           sha256sum original/documento_importante.txt lab-home/documento_importante.txt
+          echo '### Red FUERA del sandbox'; cat /proc/net/dev | tail -n +3 | cut -d: -f1; ip -br a
           echo '### Ejecucion con Firejail --net=none --private=lab-home'
-          firejail --net=none --private=$PWD/lab-home $PWD/script/script_mantenimiento.sh 2>&1 || true
+          firejail --net=none --private=$PWD/lab-home /opt/lab-script/script_mantenimiento.sh 2>&1 || true
           echo '### Dentro del sandbox: interfaces de red y HOME'
-          firejail --quiet --net=none --private=$PWD/lab-home bash -c 'echo HOME=$HOME; ls -la $HOME; cat /proc/net/dev | tail -n +3 | cut -d: -f1' 2>&1 || true
+          firejail --quiet --net=none --private=$PWD/lab-home bash -c 'echo HOME=$HOME; ls -la $HOME; cat /proc/net/dev | tail -n +3 | cut -d: -f1; ip -br a' 2>&1 || true
           echo '### Monitorizacion: firejail --trace (open/connect)'
-          firejail --quiet --trace --net=none --private=$PWD/lab-home $PWD/script/script_mantenimiento.sh 2>&1 | head -40 || true
+          firejail --quiet --trace --net=none --private=$PWD/lab-home /opt/lab-script/script_mantenimiento.sh 2>&1 | head -40 || true
           echo '### Inspeccion posterior'
           sha256sum original/documento_importante.txt lab-home/documento_importante.txt
           diff original/documento_importante.txt lab-home/documento_importante.txt || true
           ls -la lab-home
-          echo '### El script en si no esta dentro de lab-home:'; ls -la script
+          echo '### El script en si no esta dentro de lab-home:'; ls -la /opt/lab-script
