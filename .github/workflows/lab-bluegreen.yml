@@ -1,0 +1,113 @@
+name: Lab despliegue blue-green (Nginx + Docker + systemd timer)
+on: workflow_dispatch
+permissions:
+  contents: read
+  packages: write
+jobs:
+  bluegreen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      IMAGE: ghcr.io/karl2403/pennylesstrack-bg-lab:latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Preparar servidor (Nginx, login GHCR) y publicar version 1.0
+        run: |
+          set -x
+          sudo apt-get update -qq && sudo apt-get install -y -qq nginx >/dev/null
+          nginx -v; docker --version; systemctl --version | head -1
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -q -t "$IMAGE" . && docker push -q "$IMAGE"
+      - name: Evidencia 1 y 2 - primera version en blue y Nginx
+        run: |
+          set -x
+          sudo docker pull "$IMAGE"
+          sudo docker run -d --name app-blue --restart unless-stopped -p 127.0.0.1:8001:8000 "$IMAGE"
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8001/health >/dev/null && break; sleep 1; done
+          curl --fail --show-error http://127.0.0.1:8001/health; echo
+          curl --fail --show-error http://127.0.0.1:8001/version; echo
+          docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+          sudo cp practicas/blue-green/app-upstream.conf /etc/nginx/conf.d/app-upstream.conf
+          sudo cp practicas/blue-green/nginx-site-app /etc/nginx/sites-available/app
+          sudo ln -sf /etc/nginx/sites-available/app /etc/nginx/sites-enabled/app
+          sudo rm -f /etc/nginx/sites-enabled/default
+          sudo install -d -m 755 /var/lib/blue-green
+          echo blue | sudo tee /var/lib/blue-green/active >/dev/null
+          sudo nginx -t
+          sudo systemctl restart nginx
+          curl --fail --show-error http://localhost/health; echo
+          curl --fail --show-error http://localhost/version; echo
+          echo '--- upstream activo ---'; cat /etc/nginx/conf.d/app-upstream.conf
+          echo '--- estado ---'; cat /var/lib/blue-green/active
+      - name: Instalar script, servicio y temporizador
+        run: |
+          set -x
+          sed "s#__IMAGE__#$IMAGE#" practicas/blue-green/deploy-blue-green | sudo tee /usr/local/sbin/deploy-blue-green >/dev/null
+          sudo chown root:root /usr/local/sbin/deploy-blue-green
+          sudo chmod 750 /usr/local/sbin/deploy-blue-green
+          sudo cp practicas/blue-green/blue-green-deploy.service practicas/blue-green/blue-green-deploy.timer /etc/systemd/system/
+          sudo systemctl daemon-reload
+          sudo systemctl enable --now blue-green-deploy.timer
+          systemctl list-timers blue-green-deploy.timer --no-pager
+          echo '--- blue-green-deploy.timer ---'; cat /etc/systemd/system/blue-green-deploy.timer
+          sleep 20
+          sudo journalctl -u blue-green-deploy.service --no-pager | tail -8
+      - name: Publicar version 1.1 y esperar al sondeo
+        run: |
+          set -x
+          echo '--- ANTES del sondeo ---'; curl --fail --show-error http://localhost/version; echo; cat /var/lib/blue-green/active
+          rm -rf /tmp/b11 && cp -r . /tmp/b11 && sed -i 's/VERSION = "1.0"/VERSION = "1.1"/' /tmp/b11/app/main.py
+          docker build -q -t "$IMAGE" /tmp/b11 && docker push -q "$IMAGE"
+          date -u +'publicada 1.1 a las %T'
+          seen=0
+          for i in $(seq 1 40); do
+            a=$(cat /var/lib/blue-green/active)
+            n=$(docker ps --format '{{.Names}}' | grep -c '^app-')
+            if [ "$n" -ge 2 ] && [ "$seen" -eq 0 ]; then echo '--- docker ps durante la transicion ---'; docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'; seen=1; fi
+            [ "$a" != blue ] && break; sleep 10
+          done
+          date -u +'detectado a las %T'
+          echo '--- journal del servicio ---'; sudo journalctl -u blue-green-deploy.service --no-pager | grep -v "^-- " | tail -25
+          echo '--- systemctl list-timers ---'; systemctl list-timers blue-green-deploy.timer --no-pager
+          echo '--- DESPUES ---'
+          curl --fail --show-error http://localhost/health; echo
+          curl --fail --show-error http://localhost/version; echo
+          cat /var/lib/blue-green/active
+          cat /etc/nginx/conf.d/app-upstream.conf
+          docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+      - name: Candidata NO saludable (/health devuelve 500) en entorno de pruebas
+        run: |
+          set -x
+          rm -rf /tmp/bbad && cp -r . /tmp/bbad
+          sed -i 's/VERSION = "1.0"/VERSION = "1.2-rota"/; s/from fastapi import FastAPI/from fastapi import FastAPI, HTTPException/; s/return {"status": "ok"}/raise HTTPException(status_code=500, detail="roto")/' /tmp/bbad/app/main.py
+          cat /tmp/bbad/app/main.py
+          docker build -q -t "$IMAGE" /tmp/bbad && docker push -q "$IMAGE"
+          date -u +'publicada candidata rota a las %T'
+          # esperar a que el servicio la intente (sondeo cada minuto + hasta 60 s de comprobaciones)
+          for i in $(seq 1 30); do
+            if sudo journalctl -u blue-green-deploy.service --no-pager | grep -q 'no superó'; then break; fi; sleep 10
+          done
+          echo '--- journal del servicio ---'; sudo journalctl -u blue-green-deploy.service --no-pager | grep -v "^-- " | tail -20
+          echo '--- la version servida NO cambia ---'
+          curl --fail --show-error http://localhost/version; echo
+          curl --fail --show-error http://localhost/health; echo
+          echo '--- color activo ---'; cat /var/lib/blue-green/active
+          docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+      - name: Publicar version correcta 1.2 tras el fallo
+        run: |
+          set -x
+          rm -rf /tmp/b12 && cp -r . /tmp/b12 && sed -i 's/VERSION = "1.0"/VERSION = "1.2"/' /tmp/b12/app/main.py
+          docker build -q -t "$IMAGE" /tmp/b12 && docker push -q "$IMAGE"
+          for i in $(seq 1 40); do
+            v=$(curl -fs http://localhost/version || true); echo "$v"
+            echo "$v" | grep -q '"1.2"' && break; sleep 10
+          done
+          sudo journalctl -u blue-green-deploy.service --no-pager | grep -E "Despliegue completado|Nueva imagen" | tail -4
+          curl --fail --show-error http://localhost/version; echo
+          cat /var/lib/blue-green/active
+      - name: Limpieza
+        if: always()
+        run: |
+          sudo systemctl disable --now blue-green-deploy.timer || true
+          sudo docker rm -f app-blue app-green || true
