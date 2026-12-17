@@ -1,0 +1,24 @@
+rules:
+  - id: no-print-in-prod
+    languages: [python]
+    severity: WARNING
+    message: "No uses print() en el código final. Usa el módulo logging."
+    pattern: print(...)
+    paths:
+      exclude:
+        - tests/
+
+  - id: no-pickle-loads
+    languages: [python]
+    severity: ERROR
+    message: "pickle.loads() deserializa datos no confiables y permite ejecución de código. Usa JSON."
+    pattern: pickle.loads(...)
+
+  - id: sql-concatenado-en-execute
+    languages: [python]
+    severity: ERROR
+    message: "Consulta SQL construida con f-string/concatenación (SQL injection). Usa parámetros: execute(sql, (valor,))."
+    pattern-either:
+      - pattern: $CUR.execute(f"...", ...)
+      - pattern: $CUR.execute("..." + $X, ...)
+      - pattern: $CUR.execute("..." % $X, ...)

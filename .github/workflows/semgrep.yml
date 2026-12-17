@@ -1,0 +1,25 @@
+name: Semgrep
+on:
+  pull_request: {}
+  workflow_dispatch: {}
+  push:
+    branches:
+      - "**"
+permissions:
+  contents: read
+jobs:
+  semgrep:
+    name: semgrep/scan
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    if: (github.actor != 'dependabot[bot]')
+    steps:
+      - uses: actions/checkout@v7
+      # Escaneo sin cuenta: reglas de la comunidad + reglas propias (rules/).
+      # Con SEMGREP_APP_TOKEN se usaria `semgrep ci` (escaneo gestionado).
+      - name: Semgrep scan (p/python, p/owasp-top-10, reglas propias)
+        run: >
+          semgrep scan
+          --config p/python --config p/owasp-top-10 --config rules/
+          --error --metrics=off

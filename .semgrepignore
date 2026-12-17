@@ -1,0 +1,5 @@
+tests/
+evidencias/
+practicas/
+config.py
+test_secret.py
