@@ -18,8 +18,8 @@ jobs:
       - uses: actions/checkout@v7
       # Escaneo sin cuenta: reglas de la comunidad + reglas propias (rules/).
       # Con SEMGREP_APP_TOKEN se usaria `semgrep ci` (escaneo gestionado).
-      - name: Semgrep scan (p/python, p/owasp-top-10, reglas propias)
+      - name: Semgrep scan (p/python, p/owasp-top-ten, reglas propias)
         run: >
           semgrep scan
-          --config p/python --config p/owasp-top-10 --config rules/
+          --config p/python --config p/owasp-top-ten --config rules/
           --error --metrics=off
