@@ -68,7 +68,7 @@ jobs:
             [ "$a" != blue ] && break; sleep 10
           done
           date -u +'detectado a las %T'
-          echo '--- journal del servicio ---'; sudo journalctl -u blue-green-deploy.service --no-pager | grep -v "^-- " | tail -25
+          echo '--- journal del servicio ---'; sudo journalctl -u blue-green-deploy.service --no-pager | grep -v -E '^-- |GET /(health|version)' | tail -25
           echo '--- systemctl list-timers ---'; systemctl list-timers blue-green-deploy.timer --no-pager
           echo '--- DESPUES ---'
           curl --fail --show-error http://localhost/health; echo
@@ -88,7 +88,7 @@ jobs:
           for i in $(seq 1 30); do
             if sudo journalctl -u blue-green-deploy.service --no-pager | grep -q 'no superó'; then break; fi; sleep 10
           done
-          echo '--- journal del servicio ---'; sudo journalctl -u blue-green-deploy.service --no-pager | grep -v "^-- " | tail -20
+          echo '--- journal del servicio ---'; sudo journalctl -u blue-green-deploy.service --no-pager | grep -v -E '^-- |GET /(health|version)' | tail -22
           echo '--- la version servida NO cambia ---'
           curl --fail --show-error http://localhost/version; echo
           curl --fail --show-error http://localhost/health; echo

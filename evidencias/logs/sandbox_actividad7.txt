@@ -1,0 +1,117 @@
+^[[36;1mset -x^[[0m
+^[[36;1msudo apt-get update -qq && sudo apt-get install -y -qq firejail >/dev/null^[[0m
+^[[36;1mfirejail --version | head -1^[[0m
+^[[36;1mmkdir -p ~/lab_sandbox/lab-home ~/lab_sandbox/original^[[0m
+^[[36;1msudo mkdir -p /opt/lab-script^[[0m
+^[[36;1mcd ~/lab_sandbox^[[0m
+^[[36;1mecho "Contenido original del documento importante (prueba)" > original/documento_importante.txt^[[0m
+^[[36;1mcp original/documento_importante.txt lab-home/documento_importante.txt^[[0m
+^[[36;1msudo cp $GITHUB_WORKSPACE/practicas/sandbox/script_mantenimiento.sh /opt/lab-script/^[[0m
+^[[36;1msudo chmod 755 /opt/lab-script/script_mantenimiento.sh^[[0m
+^[[36;1msha256sum original/documento_importante.txt lab-home/documento_importante.txt^[[0m
+^[[36;1mecho '### Red FUERA del sandbox'; cat /proc/net/dev | tail -n +3 | cut -d: -f1; ip -br a^[[0m
+^[[36;1mecho '### Ejecucion con Firejail --net=none --private=lab-home'^[[0m
+^[[36;1mfirejail --net=none --private=$PWD/lab-home /opt/lab-script/script_mantenimiento.sh 2>&1 || true^[[0m
+^[[36;1mecho '### Dentro del sandbox: interfaces de red y HOME'^[[0m
+^[[36;1mfirejail --quiet --net=none --private=$PWD/lab-home bash -c 'echo HOME=$HOME; ls -la $HOME; cat /proc/net/dev | tail -n +3 | cut -d: -f1; ip -br a' 2>&1 || true^[[0m
+^[[36;1mecho '### Monitorizacion: firejail --trace (open/connect)'^[[0m
+^[[36;1mfirejail --quiet --trace --net=none --private=$PWD/lab-home /opt/lab-script/script_mantenimiento.sh 2>&1 | head -40 || true^[[0m
+^[[36;1mecho '### Inspeccion posterior'^[[0m
+^[[36;1msha256sum original/documento_importante.txt lab-home/documento_importante.txt^[[0m
+^[[36;1mdiff original/documento_importante.txt lab-home/documento_importante.txt || true^[[0m
+^[[36;1mls -la lab-home^[[0m
+^[[36;1mecho '### El script en si no esta dentro de lab-home:'; ls -la /opt/lab-script^[[0m
++ sudo apt-get update -qq
++ sudo apt-get install -y -qq firejail
+Running kernel seems to be up-to-date.
+Restarting services...
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+No containers need to be restarted.
+No user sessions are running outdated binaries.
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
++ firejail --version
++ head -1
+firejail version 0.9.72
++ mkdir -p /home/runner/lab_sandbox/lab-home /home/runner/lab_sandbox/original
++ sudo mkdir -p /opt/lab-script
++ cd /home/runner/lab_sandbox
++ echo 'Contenido original del documento importante (prueba)'
++ cp original/documento_importante.txt lab-home/documento_importante.txt
++ sudo cp /home/runner/work/PennylessTrack/PennylessTrack/practicas/sandbox/script_mantenimiento.sh /opt/lab-script/
++ sudo chmod 755 /opt/lab-script/script_mantenimiento.sh
++ sha256sum original/documento_importante.txt lab-home/documento_importante.txt
+0e6698efaad6e48c428772b7d77ad0d7407f11c6a746df31b8bb77453e7e4ad4  original/documento_importante.txt
+0e6698efaad6e48c428772b7d77ad0d7407f11c6a746df31b8bb77453e7e4ad4  lab-home/documento_importante.txt
++ echo '### Red FUERA del sandbox'
+### Red FUERA del sandbox
++ tail -n +3
++ cat /proc/net/dev
++ cut -d: -f1
+    lo
+  eth0
+  ens1
+docker0
++ ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             10.1.0.227/20 metric 100 fe80::7eed:8dff:fe3b:a26b/64 
++ echo '### Ejecucion con Firejail --net=none --private=lab-home'
++ firejail --net=none --private=/home/runner/lab_sandbox/lab-home /opt/lab-script/script_mantenimiento.sh
+ens1             UP             
+docker0          DOWN           172.17.0.1/16 fe80::582a:e4ff:fe3f:b691/64 
+### Ejecucion con Firejail --net=none --private=lab-home
+Warning: networking feature is disabled in Firejail configuration file
+** Note: you can use --noprofile to disable default.profile **
+Parent pid 3872, child pid 3873
+Warning: cleaning all supplementary groups
+Warning: cleaning all supplementary groups
+Child process initialized in 50.69 ms
+[SIM] Inicio del script de mantenimiento. HOME=/home/runner
+[SIM] Acción declarada 1: modificar una copia del archivo de prueba
+[SIM] Acción declarada 2: crear marcador de persistencia
+[SIM] Acción declarada 3 (RED, FICTICIA): intentaría conectar a 203.0.113.10:443 -- NO se envía ninguna petición
+[SIM] Fin.
+Parent is shutting down, bye...
++ echo '### Dentro del sandbox: interfaces de red y HOME'
++ firejail --quiet --net=none --private=/home/runner/lab_sandbox/lab-home bash -c 'echo HOME=$HOME; ls -la $HOME; cat /proc/net/dev | tail -n +3 | cut -d: -f1; ip -br a'
+### Dentro del sandbox: interfaces de red y HOME
+HOME=/home/runner
+total 16
+drwxr-xr-x 2 runner runner  4096 Dec 17 18:18 .
+drwxr-xr-x 3 nobody nogroup   60 Dec 17 18:18 ..
+-rw-r--r-- 1 runner runner  3771 Dec 17 18:18 .bashrc
+-rw-r--r-- 1 runner runner    26 Dec 17 18:18 .inputrc
+-rw-r--r-- 1 runner runner     0 Dec 17 18:18 .malware_persistente
+-rw-r--r-- 1 runner runner    91 Dec 17 18:18 documento_importante.txt
+    lo
+Cannot open netlink socket: Operation not supported
++ true
++ echo '### Monitorizacion: firejail --trace (open/connect)'
++ firejail --quiet --trace --net=none --private=/home/runner/lab_sandbox/lab-home /opt/lab-script/script_mantenimiento.sh
+### Monitorizacion: firejail --trace (open/connect)
++ head -40
+Cannot open trace log file: No such device or address
++ echo '### Inspeccion posterior'
+### Inspeccion posterior
++ sha256sum original/documento_importante.txt lab-home/documento_importante.txt
+0e6698efaad6e48c428772b7d77ad0d7407f11c6a746df31b8bb77453e7e4ad4  original/documento_importante.txt
+4409f88ae2d4f18fe59addd76d72aa01c54db0a195770ecfabd0cc458243efd2  lab-home/documento_importante.txt
++ diff original/documento_importante.txt lab-home/documento_importante.txt
+1a2
+> linea añadida por el script simulado
++ true
++ ls -la lab-home
+total 20
+drwxr-xr-x 2 runner runner 4096 Dec 17 18:18 .
+drwxr-xr-x 4 runner runner 4096 Dec 17 18:18 ..
+-rw-r--r-- 1 runner runner 3771 Dec 17 18:18 .bashrc
+-rw-r--r-- 1 runner runner   26 Dec 17 18:18 .inputrc
+-rw-r--r-- 1 runner runner    0 Dec 17 18:18 .malware_persistente
+-rw-r--r-- 1 runner runner   91 Dec 17 18:18 documento_importante.txt
++ echo '### El script en si no esta dentro de lab-home:'
+### El script en si no esta dentro de lab-home:
++ ls -la /opt/lab-script
+total 12
+drwxrwxrwx+  2 root root 4096 Dec 17 18:18 .
+drwxrwxrwx+ 16 root root 4096 Dec 17 18:18 ..
+-rwxr-xr-x+  1 root root  564 Dec 17 18:18 script_mantenimiento.sh

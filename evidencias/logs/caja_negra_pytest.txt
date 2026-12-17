@@ -1,0 +1,25 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Carlos\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Carlos\AppData\Local\Temp\claude\s\248177521383\scratchpad\repo\practicas\caja-negra
+plugins: anyio-4.16.0, platformdirs-4.14.8
+collecting ... collected 16 items
+
+test_es_aprobado.py::test_validos[CP01 limite inf. valido] PASSED        [  6%]
+test_es_aprobado.py::test_validos[CP02 sobre limite inf.] PASSED         [ 12%]
+test_es_aprobado.py::test_validos[CP03 interior suspenso] PASSED         [ 18%]
+test_es_aprobado.py::test_validos[CP04 bajo limite 5] PASSED             [ 25%]
+test_es_aprobado.py::test_validos[CP05 limite 5] PASSED                  [ 31%]
+test_es_aprobado.py::test_validos[CP06 sobre limite 5] PASSED            [ 37%]
+test_es_aprobado.py::test_validos[CP07 interior aprobado] PASSED         [ 43%]
+test_es_aprobado.py::test_validos[CP08 bajo limite sup.] PASSED          [ 50%]
+test_es_aprobado.py::test_validos[CP09 limite sup. valido] PASSED        [ 56%]
+test_es_aprobado.py::test_fuera_de_rango[CP10 bajo limite inf.] PASSED   [ 62%]
+test_es_aprobado.py::test_fuera_de_rango[CP11 negativo grande] PASSED    [ 68%]
+test_es_aprobado.py::test_fuera_de_rango[CP12 sobre limite sup.] PASSED  [ 75%]
+test_es_aprobado.py::test_fuera_de_rango[CP13 muy grande] PASSED         [ 81%]
+test_es_aprobado.py::test_fuera_de_rango[CP14 NaN] PASSED                [ 87%]
+test_es_aprobado.py::test_tipo_invalido[CP15 cadena] PASSED              [ 93%]
+test_es_aprobado.py::test_tipo_invalido[CP16 None] PASSED                [100%]
+
+============================= 16 passed in 0.14s ==============================
