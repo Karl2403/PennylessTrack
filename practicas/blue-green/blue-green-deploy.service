@@ -1,0 +1,8 @@
+[Unit]
+Description=Comprobar y desplegar una nueva imagen de la aplicación
+After=docker.service nginx.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/deploy-blue-green

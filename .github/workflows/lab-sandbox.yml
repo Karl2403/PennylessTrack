@@ -1,0 +1,50 @@
+name: Lab sandbox (Docker mounts + Firejail)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: "Actividad 6 - Montaje solo lectura vs escritura (Docker)"
+        run: |
+          set -x
+          docker --version
+          mkdir sandbox-lab && cd sandbox-lab
+          echo "Frase de prueba para el laboratorio sandbox" > entrada.txt
+          ls -la
+          echo '### 2-3. Montaje SOLO LECTURA: leer entrada.txt'
+          docker run --rm -v "$PWD":/datos:ro alpine sh -c 'cat /datos/entrada.txt; mount | grep /datos'
+          echo '### 4. Intentar crear y modificar con :ro'
+          docker run --rm -v "$PWD":/datos:ro alpine sh -c 'touch /datos/nuevo.txt; echo "exit=$?"; echo hack >> /datos/entrada.txt; echo "exit=$?"' || true
+          echo '### 5. Repetir con permiso de ESCRITURA (rw)'
+          docker run --rm -v "$PWD":/datos:rw alpine sh -c 'touch /datos/nuevo.txt; echo "touch exit=$?"; echo "modificado desde el contenedor" >> /datos/entrada.txt; echo "append exit=$?"; id'
+          echo '### 7. Estado de la carpeta en el anfitrion tras finalizar'
+          ls -la; cat entrada.txt
+          echo '### Extra: contenedor ro + usuario no root + sin red + sin capabilities'
+          docker run --rm --network none --cap-drop ALL --read-only --user 1000:1000 -v "$PWD":/datos:ro alpine sh -c 'cat /datos/entrada.txt; touch /datos/x 2>&1; wget -T2 -q -O- http://example.com 2>&1 | head -1'  || true
+      - name: "Actividad 7 - Script simulado con Firejail"
+        run: |
+          set -x
+          sudo apt-get update -qq && sudo apt-get install -y -qq firejail >/dev/null
+          firejail --version | head -1
+          mkdir -p ~/lab_sandbox/lab-home ~/lab_sandbox/original ~/lab_sandbox/script
+          cd ~/lab_sandbox
+          echo "Contenido original del documento importante (prueba)" > original/documento_importante.txt
+          cp original/documento_importante.txt lab-home/documento_importante.txt
+          cp $GITHUB_WORKSPACE/practicas/sandbox/script_mantenimiento.sh script/
+          chmod +x script/script_mantenimiento.sh
+          sha256sum original/documento_importante.txt lab-home/documento_importante.txt
+          echo '### Ejecucion con Firejail --net=none --private=lab-home'
+          firejail --net=none --private=$PWD/lab-home $PWD/script/script_mantenimiento.sh 2>&1 || true
+          echo '### Dentro del sandbox: interfaces de red y HOME'
+          firejail --quiet --net=none --private=$PWD/lab-home bash -c 'echo HOME=$HOME; ls -la $HOME; cat /proc/net/dev | tail -n +3 | cut -d: -f1' 2>&1 || true
+          echo '### Monitorizacion: firejail --trace (open/connect)'
+          firejail --quiet --trace --net=none --private=$PWD/lab-home $PWD/script/script_mantenimiento.sh 2>&1 | head -40 || true
+          echo '### Inspeccion posterior'
+          sha256sum original/documento_importante.txt lab-home/documento_importante.txt
+          diff original/documento_importante.txt lab-home/documento_importante.txt || true
+          ls -la lab-home
+          echo '### El script en si no esta dentro de lab-home:'; ls -la script
