@@ -72,3 +72,6 @@ ehthumbs.db
 *.sqlite3
 *.db
 *.sql.gz
+__pycache__/
+.pytest_cache/
+.venv/

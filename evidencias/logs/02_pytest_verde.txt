@@ -1,0 +1,13 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Carlos\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Carlos\AppData\Local\Temp\claude\s\248177521383\scratchpad\repo
+plugins: anyio-4.16.0, platformdirs-4.14.8
+collecting ... collected 2 items
+
+tests/test_health.py::test_health PASSED                                 [ 50%]
+tests/test_version.py::test_version_formato_x_y PASSED                   [100%]
+
+..\..\..\..\..\..\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1
+    from starlette.testclient import TestClient as TestClient  # noqa
+
